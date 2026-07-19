@@ -21,18 +21,18 @@ def generate_answer(prompt):
     )
     return response.text
 
-# def stream_answer(prompt):
+def stream_answer(prompt):
 
-#     response = client.models.generate_content_stream(
-#         model="gemini-2.5-flash",
-#         contents=prompt,
-#     )
+    response = client.models.generate_content_stream(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
 
-#     for chunk in response:
+    for chunk in response:
 
-#         if chunk.text:
+        if chunk.text:
 
-#             yield chunk.text
+            yield chunk.text
 
 # def stream_answer(prompt):
 
@@ -49,31 +49,31 @@ def generate_answer(prompt):
 
 #             yield chunk.text
 
-def stream_answer(prompt):
+# def stream_answer(prompt):
 
-    text = """
-# Process
+#     text = """
+# # Process
 
-A **process** is a running program.
+# A **process** is a running program.
 
-## Characteristics
+# ## Characteristics
 
-- Process ID
-- Memory Image
-- CPU Context
-- File Descriptors
+# - Process ID
+# - Memory Image
+# - CPU Context
+# - File Descriptors
 
-### Example
+# ### Example
 
-```cpp
-int main() {
-    return 0;
-}
-```
-"""
+# ```cpp
+# int main() {
+#     return 0;
+# }
+# ```
+# """
 
-    for ch in text:
+#     for ch in text:
 
-        yield ch
+#         yield ch
 
-        time.sleep(0.01)
+#         time.sleep(0.01)

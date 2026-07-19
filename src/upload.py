@@ -7,17 +7,59 @@ from sentence_transformers import SentenceTransformer
 
 from src.extract import extract_text
 from src.chunk import create_chunks
-
+from src.database import SessionLocal
+from src.db_models import Session
+from src.db_models import Paper
+from src.db_models import Chunk
 
 INDEX_DIR = "indexes"
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 
-def index_single_pdf(filename):
+def index_single_pdf(filename, session_id):
 
+    db = SessionLocal()
+
+    session = db.query(Session).filter(
+        Session.session_id == session_id
+    ).first()
+
+    if session is None:
+
+        session = Session(
+            session_id=session_id
+        )
+
+        db.add(session)
+
+        db.commit()
+    
+    paper = Paper(
+        session_id=session_id,
+        paper_name=filename
+    )
+
+    db.add(paper)
+
+    db.commit()
+
+    db.refresh(paper)
+    
     text = extract_text(filename)
 
     chunks = create_chunks(text)
+    
+    for idx, chunk in enumerate(chunks):
+
+        db_chunk = Chunk(
+            paper_id=paper.id,
+            chunk_index=idx + 1,
+            chunk_text=chunk
+        )
+
+        db.add(db_chunk)
+
+    db.commit()
 
     with open(
         os.path.join(INDEX_DIR, "chunks.json"),
@@ -81,3 +123,5 @@ def index_single_pdf(filename):
 
     print("Added", filename)
     print("New vectors:", len(new_vectors))
+    
+    db.close()

@@ -1156,5 +1156,815 @@
         "paper_name": "OSN_L07.pdf",
         "chunk_id": 20,
         "text": "are equal - No error \n• Else, Error detected\n24\nAdd it back\nSum\nChecksum\nExample\nTCP is the most used protocol on the internet. How does TCP work? \nWhat all you need to provide some features that TCP provides?\n25\n26\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 1,
+        "text": "Karthik Vaidhyanathan \nCS3.301 Operating Systems \nand Networks\nTCP Explained and Introduction to Memory Virtualization\nhttps://karthikvaidhyanathan.com\n￼1\nTCP is the most used protocol on the internet. How does TCP work? \nWhat all you need to provide some features that TCP provides?\n2\n3\nA Small Analogy\nCommunication Channel cannot be always reliable!!\nWhat can we do from \n the protocol perspective?\nDo we foresee some challenges?\nLets go into TCP - Header\n4\nSource Port #\nDestination Port #"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 2,
+        "text": "Do we foresee some challenges?\nLets go into TCP - Header\n4\nSource Port #\nDestination Port #\nApplication data  \n(payload)\nTCP Segment Header\nSequence Number\nAcknowledgement Number\n32 bits\nOffset \nReserved\nC\nWindow\nChecksum\nUrgent Pointer\nE U A P R\nS\nF\nTCP Options\nHeader Elements \n• Sequence number: Tracks bytes that are sent (# of bytes that are sent) \n• Acknowledgement number: Tracks bytes that are received  (Sequence number of \nthe next expected byte)"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 3,
+        "text": "the next expected byte) \n• Window/Receive Window: Number of bytes the receiver can accept (Flow control) \n• A: Acknowledgement bit \n• R, S, F: Connection management \n• C, E: Congestion notification \n• Offset: Length of the TCP header\n5\nWhat do ACK and Sequence Number do?\nReliability!!\n6\nWhat do ACK and Sequence Number do?\nReliability!!\n7\nHow to handle if data is lost?\nCan we retransmit?\n8\nHow to handle if data is lost?\nRetransmission timeout also known as Round Trip Timeout (RTT)\n9"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 4,
+        "text": "8\nHow to handle if data is lost?\nRetransmission timeout also known as Round Trip Timeout (RTT)\n9\nTCP caches every data sent \nin a buffer (OS supports) \nUntil retransmission timeout\nWhat if ACK does not reach \nBack Process 1.M1?\nHow to calculate RTT?\n• SampleRTT: Time measured from segment transmission until ACK receipt \n• EstimatedRTT: Estimated weighted moving average (EWMA)  \n• DevRTT: EWMA of sampleRTT deviation from  EstimatedRTT"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 5,
+        "text": "• DevRTT: EWMA of sampleRTT deviation from  EstimatedRTT  \n• TimeoutInterval: Estimated Time plus some kind of safety margin\n10\nα = 0.25\nβ = 0.75\nDo We need to Send ACK for each segment?\nUse delayed acknowledgements \n11\nWhat if the speed is high?\n12\nSending too much data is also problem\nWindow Size - Flow Control\n• Dynamic update of Window size will enable flow control \n• What if Process 1.M2 sends a windows size of 0?\n13\nTCP is bidirectional\nBoth Senders can send data \n14"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 6,
+        "text": "13\nTCP is bidirectional\nBoth Senders can send data \n14\nHow to choose sequential numbers?\n• Initial sequence numbers are randomly chosen by the senders \n• Each can select a sequence number during the connection establishment \n• Connection establishment in TCP happens through 3-way handshake  \n• The 3-way handshake consist of 4 events: \n• Process 1.M1 sends a connection request with SYN bit set and sequence number of X"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 7,
+        "text": "• Process 1.M1 sends a connection request with SYN bit set and sequence number of X \n• Process 1.M2 acknowledges the connection request and sends back an ACK with X+1 \n• Process 1.M2 also sends a request with the SYN bit set and sequence number [Y] \n• Process 1. M1 acknowledges the receipt by sending ACK [Y+1]\n15\nThree Way Handshake\n16\nEstablishing Connection\nClosing Connection\n• TCP has two ways to close connection: FIN and RST flags\n17\nUsing FYN bit\nGraceful termination (Four-way closure)\n18"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 8,
+        "text": "17\nUsing FYN bit\nGraceful termination (Four-way closure)\n18\nSet FYN bit = 1\nUsing RST Flags\nUngraceful closing\n19\nBut we need Memory!\n20\nHow does OS handle the memory requirements of all these? \nWhere is the process stored? What about network buffer?\nMany processes run at the same time!\n21\n• What about Memory? Do we have enough Memory?\nReal View of Memory can be Messy!\nManaging it can be even further difficult\n22\nSource: Google Images\nMemory Virtualization\n23\nOnly \nOne running \nProgram"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 9,
+        "text": "22\nSource: Google Images\nMemory Virtualization\n23\nOnly \nOne running \nProgram\n• Early days OS had just one program \n• OS, its code and data resides in one part \n• The running program, its code and data \nresides in one part \n• Does it work today? \n• Today its about multiple processes \n• Run process for sometime save everything \nto disk, run next - Problems? \n• OS provides process virtualisation\nMemory Virtualization: Why?\n• We need to think about multiple processes"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 10,
+        "text": "Memory Virtualization: Why?\n• We need to think about multiple processes  \n• Need to increase utilisation and efficiency \n• Particularly useful in olden times when it costed millions of dollars for machines \n• Soon came era of time sharing  \n• Batch computing was not anymore appreciated \n• Instead of saving in the disk, can we keep the process on disk itself?\n24\nAn Analogy\n25\nKeep Process in the Memory\n• Each process is given a dedicated location \n• There are multiple free spaces where process"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 11,
+        "text": "• Each process is given a dedicated location \n• There are multiple free spaces where process \ncan be added \n• Main challenge: We don’t want any process to \nread any other process data \n• Real life OS has 100s of process that will be \nrunning \n• Giving control to user may make it hard\n26\nAbstraction: Virtual Address Space\n• OS creates easy to use abstraction of the physical \nspace \n• Address space (Memory image of process) \n• Program Code (and static data)"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 12,
+        "text": "space \n• Address space (Memory image of process) \n• Program Code (and static data) \n• Heap - Dynamic memory allocations (malloc) \n• Stack - Function calls during runtime \n• The stack and heap grow during runtime \n• Every process assumes that it has access to large \nblock of memory from 0 to MAX \n• CPU issues loads and stores to virtual addresses \n27\nThere is only one physical memory\n• How can OS build the abstraction of a private large address space on top of \nsingle physical memory?"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 13,
+        "text": "single physical memory? \n• There is only one physical memory, process feels has it has its own starting \nat 0 \n• When a process tries to load from a particular location, K (0) \n• OS with some hardware support ensures that the load doesn’t go to \nactual location \n• Rather to the physical address Z (320) - Virtualization\n28\nHow actual memory is reached?\n• Address translation from virtual address \n(VA) to physical address (PA) \n• CPU loads/stores to VA but memory \nhardware access PA"
+    },
+    {
+        "paper_id": 9,
+        "paper_name": "OSN_L08.pdf",
+        "chunk_id": 14,
+        "text": "(VA) to physical address (PA) \n• CPU loads/stores to VA but memory \nhardware access PA \n• OS allocates memory and tracks the \nlocation of the process \n• Translation is done by Memory \nManagement Unit (MMU) \n• OS makes necessary information \navailable\n29\nVA\nPA\n30\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 1,
+        "text": "Karthik Vaidhyanathan \nCS3.301 Operating Systems \nand Networks\nMemory Virtualization - Dynamic relocation and Segmentation\nhttps://karthikvaidhyanathan.com\n1\nAcknowledgement\nThe materials used in this presentation have been gathered/adapted/generate from various \nsources as well as based on my own experiences and knowledge -- Karthik Vaidhyanathan\nSources:\n• Operating Systems: In three easy pieces, by Remzi et al.\n2\nGoals of Virtualization\n• Transparency"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 2,
+        "text": "2\nGoals of Virtualization\n• Transparency \n• Illusion that physical memory is not visible to any processes \n• Take away worry from the user program about what happens behind scenes \n• Efficiency \n• Minimize overhead in terms of space and access time \n• Protection \n• Protect process from one another even OS itself \n• Each process must be running its own isolated cocoon safe from malicious \nprocess\n3\nMemory API\n• For process virtualization, we learned about APIs to create, destroy, duplicate"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 3,
+        "text": "3\nMemory API\n• For process virtualization, we learned about APIs to create, destroy, duplicate \nprocesses \n• What about memory? \n• Can we think of some ways to do it? \n• What are the interfaces for it? \n• What are some common pitfalls that needs to be avoided?\n4\nMemory Allocations and Deallocations\nFirst Type of Memory Allocation\n• In C program, two types of memory \nallocation happens \n• Stack Memory \n• Allocations and deallocations are \nmanaged implicitly by compilers"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 4,
+        "text": "• Stack Memory \n• Allocations and deallocations are \nmanaged implicitly by compilers \n• Called Automatic memory \n• Once execution is done, compiler \ndeallocates memory \n• Static/global variables are allocated in \nexecutable\n5\nMemory Allocations and Deallocations\nSecond type of Memory Allocation\n• Heap memory \n• Allocations and deallocations are \nhandled explicitly by the programmer \n• malloc() requests for space of integer \non the heap \n• The routine returns the address of the \ninteger"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 5,
+        "text": "on the heap \n• The routine returns the address of the \ninteger \n• Heap memory is more challenging to \nplay with\n6\nThe malloc() call\n7\nThe malloc() call\n• Quite a simple call \n• Just pass as parameter, the size required in the heap (size_t) - Number of bytes \n• The call will return pointer to new space \n• Returns NULL on failure \n• Under library stdlib.h \n• For allocating double precision value: \ndouble *d  = (double *)malloc(sizeof (double));\n8\nFree() call\n• Free the heap memory"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 6,
+        "text": "double *d  = (double *)malloc(sizeof (double));\n8\nFree() call\n• Free the heap memory \n• Takes as argument the pointer returned by malloc. \n• The size of allocated region is not passed by user \n• Tracked by the memory allocation library itself \n• Not enough we do malloc \n• Its very important to free it - why?\n9\nCommon Errors made by Programmers\n• Lot of errors arise in the usage of malloc() and free() \n• Error free memory management has always been a problem"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 7,
+        "text": "• Error free memory management has always been a problem \n• Modern programming languages support it implicitly \n• Most of the times we may call something similar to malloc() \n• Free is not called in most languages by programmers \n• Garbage collectors in Java\n10\nEver Come Across This?\n11\nError 1: Forgetting to allocate memory\n• Many routines expect memory to be allocated before invoked\n12\nIs there some issue?\nSegmentation Fault!!\nNot allocating enough Memory\nYes, this can also be a problem\n13"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 8,
+        "text": "Segmentation Fault!!\nNot allocating enough Memory\nYes, this can also be a problem\n13\n• Depending on how malloc is implemented, this may work more often \n• strcpy may write one byte past the allocated space \n• This may result in overflow - It ran correctly doesn’t mean its correct!\nForgetting to Initialize Allotted Memory\n• malloc() is called properly but no value assigned \n• May result in an error -> Uninitialized read"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 9,
+        "text": "• May result in an error -> Uninitialized read \n• It may read some data of unknown value from the heap => program will be affected!\n14\nForgetting to Free Memory\n• Results in Memory Leak \n• Occurs when one forgets to free memory \nafter use \n• Slowly leaking memory => system runs out \nof memory => System restart!! \n• When done with chunk of memory - free it \noff \n• Best solution: Ensure program exits! OS \nwill clean up everything\n15\nFreeing Memory before the completing the use"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 10,
+        "text": "will clean up everything\n15\nFreeing Memory before the completing the use\n• Calling free before using it  \n• Subsequent call of the pointer can crash the program or overload memory \n• Results in a potential error due to Dangling Pointer\n16\nFreeing More than once\nToo much of anything is dangerous!!\n• Free memory more than once \n• Double free error \n• May result in undefined issues - Memory allocation library may get confused\n17\nCalling free incorrectly"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 11,
+        "text": "17\nCalling free incorrectly\n• free() expects to get the pointer returned from malloc() as input \n• When another value is passed, bad things happen \n• Invalid free needs to be avoided\n18\nCommon Issues with Memory \n• Lots of issues with memory exist and abusing of memory happens \n• Lots of tools exist to solve issues - valgrind, purify, etc. \n• malloc() and free() are not system calls rather just library calls \n• stdlib.h - library in C that provides functions malloc and free"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 12,
+        "text": "• stdlib.h - library in C that provides functions malloc and free \n• Built on top of system calls - brk or sbrk \n• Brk or sbrk increases or decreases the size of heap based on value \n• Not advised to call them directly \n19\nMore on Memory related APIs\n• Another system call that can be used is mmap() \n• Creates anonymous memory region within the program \n• Variations of malloc() exist \n• calloc() -> allocates memory and initialises with 0’s."
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 13,
+        "text": "• Variations of malloc() exist \n• calloc() -> allocates memory and initialises with 0’s. \n• realloc() -> add something more to the existing space allocated with \nmalloc()\n20\nThe Big Question: How to Virtualise\n• Each process requires memory \n• OS performs context switch between processes \n• Process should not overwrite each others memory \n• Users should not worry about memory allocations and where to store \n• OS needs to virtualise memory"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 14,
+        "text": "• OS needs to virtualise memory \n• Can we do something similar to process virtualisation? \n• What are the two key aspects that enabled process virtualisation?\n21\nMemory Virtualisation: Key Requirements\n• Bring hardware into the picture (similar to LDE) \n• Use some hardware support for memory management - efficiency \n• OS can play its role when it comes to controlling \n• Ensuring that no application has direct access to memory by its own"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 15,
+        "text": "• Ensuring that no application has direct access to memory by its own \n• Keep track of which locations are free and which are in use - control \n• There should also be flexibility  \n• Allow programs to use address space in the ways they like\n22\nThe Overall Goal\n23\n• Goal: Create an illusion that each process has its own private memory where \nthe code and data reside \n• Reality: Many processes are actually sharing memory at the same time! \n• How to make this happen? - Three Key assumptions:"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 16,
+        "text": "• How to make this happen? - Three Key assumptions: \n• User address space must be placed contiguously in physical memory \n• Size of address space is not too big; less than size of physical memory \n• Each address space is of exactly the same size\nMemory Virtualization: An Analogy\n24\nAddress Translation — Recap\n25\nVA\nPA\nEssentially its about two things!\n26\nPhysical Memory\nEssentially its about two things!\n27\nPhysical Address Space (PA)\nVirtual Address Space (VA)\nSimple Program"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 17,
+        "text": "27\nPhysical Address Space (PA)\nVirtual Address Space (VA)\nSimple Program\nC Program to Assembly\n28\nint x = 3000; \nFollowing Process happens\n1. Fetch instruction at 128 \n2. Execute the instruction (load address) \n3. Fetch instruction at 132 \n4. Execute the instruction (No memory \nreference) \n5. Fetch instruction at 135 \n6. Execute the instruction (Store to 15 KB)\n29\n30\nWarehouse Scenario\nBased on a Category: Range can be decided \nCategory like Electronics, Clothing, etc"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 18,
+        "text": "Based on a Category: Range can be decided \nCategory like Electronics, Clothing, etc\nCan we not do this at Physical Memory Level?\n• To virtualize, OS cannot place the process \nstarting from 0. \n• The process requires same amount of space as \nin Virtual address space but somewhere else. \n• The reality of physical memory is different from \nwhat the process sees! \n• The process of translation just needs to map \nthe two \n• Can you think of a simple approach?\n31\nThe Base and Bounds approach"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 19,
+        "text": "the two \n• Can you think of a simple approach?\n31\nThe Base and Bounds approach\n• Each process allocated contiguous memory (Segment) \n• Two hardware registers in the CPU (MMU) \n• Base register \n• Bounds register (limits register) \n• Each program is written and compiled as if it is loaded at 0. \n• However, when the program needs to be run, OS \ndecides the location in physical memory \n• Sets base register to that value \n• Here 32 KB becomes the value in base register\n32\nDynamic Relocation"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 20,
+        "text": "• Here 32 KB becomes the value in base register\n32\nDynamic Relocation \nDynamic Relocation\nThe Base and Bounds Approach\nPhysical address = Virtual address + base \n• Every memory reference generate by process is virtual address \n• Hardware just adds the base value to generate the actual physical address \n• This process of transforming VA to PA => (hardware-based) Address translation \n• Since this happens at runtime => Dynamic relocation"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 21,
+        "text": "• Since this happens at runtime => Dynamic relocation \n• There is only one pair of base and bounds register in the MMU \n• OS can make use of simple data structure to keep track of available memory (free list)\n33\nDynamic Relocation\nThe Base and Bounds Approach\n• Bounds register ensures that any memory reference is within bounds \n• Everything has to be a legal access  \n• If process generates address > bounds (Either relative to VA or PA) \n• CPU raises an exception (Interrupt raised)"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 22,
+        "text": "• CPU raises an exception (Interrupt raised) \n• Process is terminated \n• The base and bounds are registers part of hardware (Kept on chip) \n• These registers will be inside Memory Management Unit (MMU)\n34\nIllustration of Base and Bounds Approach\n• Process A has an address space of 4 KB, assume \nthat the base is 16 KB \n• Lets say there is an access to VA 0 - PA? \n• PA:  16KB \n• Access to VA 3000 - PA? \n• PA: 16384 + 3000 = 19384 \n• Access to VA 4400 - PA? \n• PA: 16384 + 4400 = 20784! Fault! Why?"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 23,
+        "text": "• PA: 16384 + 3000 = 19384 \n• Access to VA 4400 - PA? \n• PA: 16384 + 4400 = 20784! Fault! Why?\n35\nThere are some issues!\n36\nSource: xkcd\nSome Possible Issues\n• Simple base and bounds approach is very limiting  \n• Memory is contiguous \n• One base and bounds pair per process in the MMU \n• How to support large address space? \n• Lot of free space between stack and heap may go unused \n• A typical program would use only certain amount of memory \n• But may demand more! - How to address this?\n37"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 24,
+        "text": "• But may demand more! - How to address this?\n37\nSegmentation\nGeneralized Base and Bounds approach\n• Instead of having one base and bounds per process \n• Why not have it per logical segment of the address space? \n• Segment: Contiguous portion of the address space of a particular length  \n• In canonical address space - Three segments \n• Code, Stack and Heap \n• Segmentation basically allows each segment to placed in different parts of \nmemory\n38\nSegmentation \nGeneralized Base and Bounds"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 25,
+        "text": "memory\n38\nSegmentation \nGeneralized Base and Bounds\n• Only used memory is allocated in physical memory \n• Allows allocating large address space \n• Sparse address space \n• Note: Different segments can be placed in different \nparts of the memory - How does mapping work?\n39\nHardware support (Registers)\n40\nSegment\nBase\nSize \nCode (00)\n32K\n2K\nHeap (01)\n34K\n2K\nStack (11)\n28K\n2K\nSimple Address Translation\n• Reference is made to VA: 100 and code segment \n• MMU: Code starts at 32K"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 26,
+        "text": "• Reference is made to VA: 100 and code segment \n• MMU: Code starts at 32K \n• PA: 100 + 32868 (32 KB) (100 < 2K) \n• Reference made to 4200 to heap segment \n• Can we just add 4200 to base of heap - 34816? \n• Code starts at 0 in virtual address space  \n• Heap starts at different location - Get offset?\n41\nSimple Address Translation\n• Heap starts at 4KB in VA: \n• Offset is 4200 \n• Actual base value: 4200 - 4096 = 104: PA? \n• PA: 104 + 34816 (34 KB) = 34920"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 27,
+        "text": "• Offset is 4200 \n• Actual base value: 4200 - 4096 = 104: PA? \n• PA: 104 + 34816 (34 KB) = 34920 \n• How about VA of 7KB (beyond heap address)? \n• Address out of bounds - process termination \n• Segmentation fault or violation!\n42\nWait! How to Identify the segments?\n• Different segments per process - Code, stack \nand heap \n• Two different approaches - Explicit and implicit \n• Explicit approach \n• VA: 14 bit address \n• Use first two bits to identify segment and rest \noffset\n43\n13\n12\n11\n10\n9\n8\n7\n6"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 28,
+        "text": "• Use first two bits to identify segment and rest \noffset\n43\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n0\n0\n1\n0\n0\n0\n0\n0\n1\n1\n0\n1\n0\n0\n0\nSegment  \n(12-13)\nOffset (0-11)\nBits\nSegment\n00\nCode\n01\nHeap\n11\nStack\n10\n-\nWait! How to Identify the segments?\n• With two bits - Code, heap and stack can be referred \n• Still pair of bits go unused \n• Some systems puts code and heap in segment and uses only one bit \n• Implicit Approach \n• Based on how address was formed"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 29,
+        "text": "• Implicit Approach \n• Based on how address was formed \n• If it was generated by programming counter during fetch => Code \n• Based on stack pointer => Stack; else -> Heap!\n44\nWhat about Stack?\n• Stack grows backwards! \n• Some support from hardware to \nunderstand which direction to go \n• It is not just about addition to base \n• One bit can be used to indicate \ndirection \n• Each bit implies extra bit to represent \nthe address \n45\nSegment\nBase\nSize\nGrows \nPositive?\nCode\n32K\n2K\n1\nHeap\n34K"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 30,
+        "text": "the address \n45\nSegment\nBase\nSize\nGrows \nPositive?\nCode\n32K\n2K\n1\nHeap\n34K\n2K (max 4K)\n1\nStack\n28K\n2K (max 4K)\n0\nExample of translation involving stack\n• Reference VA: 15 KB - Physical? \n• Try to put 15 KB in binary \n• Grows positive 0 (Going negative) \n• Maximum segment size in address space: 4 KB \n• Absolute value  = 3 - 4 = -1 KB \n• PA: -1 + 28 (base) = 27 KB\n46\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n0\n1\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\nSegment: Stack (13 -12)\nOffset: 3 KB (0 - 11)\nBounds Check and Beyond"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 31,
+        "text": "0\n1\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\nSegment: Stack (13 -12)\nOffset: 3 KB (0 - 11)\nBounds Check and Beyond\n• For bounds check, ensure that absolute negative value of offset is less than segment \nsize \n• The different registers for storing these values are called segment registers \n• Can we make this more memory efficient? \n• Can we share some segments of the memory? \n• Code sharing is still in use in many systems \n• Hardware introduce support in the form of protection bits"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 32,
+        "text": "• Hardware introduce support in the form of protection bits \n• Code segment can be set to read only  (Hardware can check if address is within \nbounds and permissible)\n47\nCoarse-grained vs Fine-grained\n• Coarse-grained: Memory management which takes only few segments into \nconsideration \n• Chops memory into large sized segments \n• Fine-grained: Address space consisted of large number of smaller sized \nsegments \n• This requires further hardware support \n• Segment table stored in-memory\n48"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 33,
+        "text": "segments \n• This requires further hardware support \n• Segment table stored in-memory\n48\nSome Challenges/Issues\n• Context-switch: \n• OS must save segment registers and restore them \n- Each process has own VA \n• Free space management: \n• OS should be able find physical memory for its \nsegments \n• Each process has number of segments and each \nsegment could be different size \n• Results in External Fragmentation!\n49\nSource: imageflip.com\nExternal Fragmentation"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 34,
+        "text": "• Results in External Fragmentation!\n49\nSource: imageflip.com\nExternal Fragmentation\n• Physical memory quickly becomes full of little \nholes \n• Hard to allocate new segments \n• Consider process wishes to allocate a 20 KB \nsegment - 24 KB is free but not in a contiguous \nspace!! \n• Can we come up with a compact version of \nthis?\n50\nCompacted Version\n• Seems like a more easy solution - OS \ncould stop the running process \n• Copy data into a contiguous region"
+    },
+    {
+        "paper_id": 10,
+        "paper_name": "OSN_L09.pdf",
+        "chunk_id": 35,
+        "text": "could stop the running process \n• Copy data into a contiguous region \n• Change segment values to point to new \nregion \n• Now there is larger memory \n• Process is very memory intensive!\n51\n52\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 1,
+        "text": "Karthik Vaidhyanathan \nCS3.301 Operating Systems \nand Networks\nMemory Virtualization - Introduction to Paging\nhttps://karthikvaidhyanathan.com\n1\nAcknowledgement\nThe materials used in this presentation have been gathered/adapted/generate from various \nsources as well as based on my own experiences and knowledge -- Karthik Vaidhyanathan\nSources:\n• Operating Systems: In three easy pieces, by Remzi et al.\n• Lectures on Operating Systems by Youjip Won, Hanyang University\n2"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 2,
+        "text": "• Lectures on Operating Systems by Youjip Won, Hanyang University\n2\nExample of translation involving stack\n• Reference VA: 15 KB - Physical? \n• Try to put 15 KB in binary \n• Grows positive 0 (Going negative) \n• Maximum segment size in address space: 4 KB \n• Absolute value  = 3 - 4 = -1 KB \n• PA: -1 + 28 (base) = 27 KB\n3\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n0\n1\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\nSegment: Stack (13 -12)\nOffset: 3 KB (0 - 11)\nBounds Check and Beyond"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 3,
+        "text": "0\n1\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\nSegment: Stack (13 -12)\nOffset: 3 KB (0 - 11)\nBounds Check and Beyond\n• For bounds check, ensure that absolute negative value of offset is less than segment \nsize \n• The different registers for storing these values are called segment registers \n• Can we make this more memory efficient? \n• Can we share some segments of the memory? \n• Code sharing is still in use in many systems \n• Hardware introduce support in the form of protection bits"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 4,
+        "text": "• Hardware introduce support in the form of protection bits \n• Code segment can be set to read only  (Hardware can check if address is within \nbounds and permissible)\n4\nCoarse-grained vs Fine-grained\n• Coarse-grained: Memory management which takes only few segments into \nconsideration \n• Chops memory into large sized segments \n• Fine-grained: Address space consisted of large number of smaller sized \nsegments \n• This requires further hardware support \n• Segment table stored in-memory\n5"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 5,
+        "text": "segments \n• This requires further hardware support \n• Segment table stored in-memory\n5\nSome Challenges/Issues\n• Context-switch: \n• OS must save segment registers and restore them \n- Each process has own VA \n• Free space management: \n• OS should be able find physical memory for its \nsegments \n• Each process has number of segments and each \nsegment could be different size \n• Results in External Fragmentation!\n6\nSource: imageflip.com\nHardware support (Registers)\n7\nSegment\nBase\nSize (Max 4K)"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 6,
+        "text": "6\nSource: imageflip.com\nHardware support (Registers)\n7\nSegment\nBase\nSize (Max 4K)\nCode (00)\n32K\n2K\nHeap (01)\n34K\n2K\nStack (11)\n28K\n2K\nExternal Fragmentation\n• Physical memory quickly becomes full of little \nholes \n• Hard to allocate new segments \n• Consider process wishes to allocate a 20 KB \nsegment - 24 KB is free but not in a contiguous \nspace!! \n• Can we come up with a compact version of \nthis?\n8\nCompacted Version\n• Seems like a more easy solution - OS \ncould stop the running process"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 7,
+        "text": "this?\n8\nCompacted Version\n• Seems like a more easy solution - OS \ncould stop the running process \n• Copy data into a contiguous region \n• Change segment values to point to new \nregion \n• Now there is larger memory \n• Process is very memory intensive!\n9\nAlgorithmic Approaches can be used\n• Free-list management algorithm \n• OS can keep track of available memory \n• Different algorithms can be used to intelligently allocate \n• Best-fit: returns one closest in size that satisfies the request"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 8,
+        "text": "• Best-fit: returns one closest in size that satisfies the request \n• Then other algorithms like first-fit, worst-fit, buddy algorithm, etc. \n• Good algorithm can only minimise external fragmentation but not avoid it \n• The only possible solution - Why to allocate variable sized segments?\n10\nWhat can be done differently?\n• Can we divide the physical memory into fixed sized lengths? \n• External fragmentation can be avoided \n• It will still result in internal fragmentation - This may be better!"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 9,
+        "text": "• It will still result in internal fragmentation - This may be better! \n• This is what Paging does!\n11\nGoing back to the Analogy\nOver the idea of categories\n12\nIntroduction to Paging\n• Idea goes back to the earlier systems - Altas \n• Instead of splitting address space into three \nlogical segments (variable size) \n• Split the address space into fixed sized units - \nPages \n• Virtual address space and Physical address \nspace are split into fixed sized pages"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 10,
+        "text": "Pages \n• Virtual address space and Physical address \nspace are split into fixed sized pages \n• Its all about mapping page in VA to page \nframe in PA \n• Eg: Virtual Address -> 64 bytes\n13\nVirtual Address and Physical Address\n14\nPage Frame 0\nPage Frame 1\nPage Frame 2\nPage Frame 3\nPage Frame 4\nPage Frame 5\nPage Frame 6\nPage Frame 7\nAdvantages of Paging\n• Flexibility \n• Easy support for abstraction of physical space \n• No need to make assumption on the heap and stack space \n• Simplicity"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 11,
+        "text": "• No need to make assumption on the heap and stack space \n• Simplicity \n• All that the OS needs to do is to find some free pages and load the process \n• The OS makes use of per-process data structure - Page table \n• To record the mapping between page number and page frame\n15\nPage Table\n16\nVirtual Address Space\nPhysical Address Space\nVPN 0\nPFN 3\nVPN 1\nPFN 7\nVPN 2\nPFN 5\nVPN 3\nPFN 2\n• Role of page table is for address \ntranslation \n• Page table is per-process data \nstructure"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 12,
+        "text": "• Role of page table is for address \ntranslation \n• Page table is per-process data \nstructure \n• If another process runs, it will have \nits own page table \n• The VPN maps to different PFNs as \nlong as they don’t share!! \n• How can this be implemented?\nProcess of Translation\n• Eg: Translation movl <virtual address> %eax \n• Split them into two components  \n• Virtual Page Number (VPN) \n• Offset \n• VPN can be determined by number of pages \n• 64 bytes = 26  => 6 bits"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 13,
+        "text": "• Offset \n• VPN can be determined by number of pages \n• 64 bytes = 26  => 6 bits  \n• Each page, 16 bytes = 24  => 4 bits (offset) \n• Remaining 2 bits for VPN\n17\nVA5\nVA4\nVA3\nVA2\nVA1\nVA0\nVPN (2 bits)\nOffset (2 bits)\nSimple Example\nExample instruction: mov  21  %eax \n• Convert 21 into binary:  \n• Offset stays the same \n• Its all about VPN -> PFN \n• Page table helps!\n18\n0\n1\n0\n1\n0\n1\n1\n1\n1\n0\n1\n0\n1\nAddress \nTranslation\nLocation of Page Tables\n• Let us take a guess about the size of a page table"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 14,
+        "text": "Address \nTranslation\nLocation of Page Tables\n• Let us take a guess about the size of a page table \n• Consider a 32 bit address space with 4 KB pages. What will be the number of \nbits for offset? \n• 12 (4 KB = 212) \n• VPN: 20 bits, think about possible translations? \n• 220 translations ~ a million mappings \n• If each mapping is 4 bytes => total 220 X 4 = 4 MB per process per page \ntable \n• What if there are 100 processes => 400 MB just for address translations!\n19\nStoring Page Table"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 15,
+        "text": "• What if there are 100 processes => 400 MB just for address translations!\n19\nStoring Page Table\n• Page tables can be huge \n• Storing in MMU or any hardware \nregister may be hard \n• Instead, stored in-memory \n• Assume that page table lives in \nPhysical memory that OS handles \n20\nContents of Page Table\n• Page Table: data structure to map VA to PA \n• Each entry in a page table: Page Table Entry (PTE) \n• Simplest form is a linear page table: Just an array \n• Array indexed with VPN"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 16,
+        "text": "• Simplest form is a linear page table: Just an array \n• Array indexed with VPN \n• Identify PTE at a given index to get to the PFN \n• Each PTE consists of a number of bits \n21\nPage Table Entry\n• Valid bit: Whether page is valid (unused pages will be marked invalid) \n• Any access to invalid will result in trap -> termination \n• Protection bit: Whether page can be read from, written to, executed from \n• Wrong access traps into the OS"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 17,
+        "text": "• Wrong access traps into the OS \n• Present bit: Indicates whether page is present in physical memory \n• Dirty bit: Whether page has been modified since brought into memory \n• Reference bit (accessed bit): Whether page has been accessed (recently used!)\n22\nVPN\nPFN\nV\nP\nPresent\nDirty\nRef\n• Hardware must know where the page table is for a \nprocess \n• To reach correct location => Identify VPN and offset \n1. Index into the array of PTE as pointed out by PTBR \n2. Get PTE from memory, extract PFN"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 18,
+        "text": "1. Index into the array of PTE as pointed out by PTBR \n2. Get PTE from memory, extract PFN \n3. Add offset to PFN to get to final address \n4. Finally hardware fetches data \n23\nWhat about Efficiency of Paging\nPage Table Base Register  (PTBR)\nStarting location of page table\ncontains\nWhat about Efficiency of Paging\n• Page tables in memory can be too big! \n• They can also slow down things \n• mov 21 %eax \n• Translate 21 into VA into PA (117 for example)"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 19,
+        "text": "• They can also slow down things \n• mov 21 %eax \n• Translate 21 into VA into PA (117 for example) \n• Before loading, system must fetch PTE from page table \n• Perform translation and get the translated address and get desired data  \n• Any issues so far?\n24\nWhat’s the problem?\n• There is one extra memory reference here - How? \n• This can lead to a big slowdown \n• Two main issues needs to be addressed: \n• Size of the page table is very big (Memory Overhead)"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 20,
+        "text": "• Two main issues needs to be addressed: \n• Size of the page table is very big (Memory Overhead) \n• They can also be too slow to access (Time Overhead) \n• Paging does help in solving external fragmentation!\n25\nImproving the speed of translation\n• How to speed up translation and avoid the extra reference that paging \nrequires? \n• What hardware support is required? \n• What OS involvement is needed? \n• Let us think for a brief moment. Imagine that you are a designer! How to \nabout this? \n26"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 21,
+        "text": "• Let us think for a brief moment. Imagine that you are a designer! How to \nabout this? \n26\nWhy don’t we cache it?\n27\nSource: medium.com\nPut Hardware in action\nComes Translation Lookaside Buffer (TLB)\n• Introduce translation Lookaside buffer to MMU \n• To speed up address translations  \n• Add TLB \n• This is similar to a hardware cache of popular VA to PA transitions \n• Address Translation Cache \n• For each translation \n• Check TLB if the page has already been accessed"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 22,
+        "text": "• For each translation \n• Check TLB if the page has already been accessed \n• If no, get it. If yes, use the address\n28\nTLB Control Flow Algorithm \n29\n• TLB is like all caches \n• If translation found \n• Little overhead \n• When there is miss \n• Cost of memory access! \n• Goal: reduce TLB miss!\nIllustrative Example: Array Access\n• Assume an array of 10 4-byte integers starting \nat VA 100. Assume an 8-bit VA space with 16 \nbyte pages \n• This implies 4 bits for offset and 4 bits for \nVPN"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 23,
+        "text": "byte pages \n• This implies 4 bits for offset and 4 bits for \nVPN \n• Each page is 24 = 16 byte size \n• How shall the virtual address space be \norganized?\n30\n\\\nIllustrative Example: Array Access\n31\n• Access to a[0] with VA 100 - How? \n• It will be a TLB miss! \n• Access to a[1] will be a TLB hit! \n• Access to a[3] will be a TLB miss! \n• Access to a[4] to a[6] will be a hit! \n• Access to a[7] will be a miss then a[8] and a[9] \nwill be hit \n• miss, hit, hit, miss, hit, hit, hit, miss, hit, hit"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 24,
+        "text": "will be hit \n• miss, hit, hit, miss, hit, hit, hit, miss, hit, hit \n• Hit rate: 70% - Not bad!\nLocality as a factor\n• Spatial Locality \n• If a program accesses memory at x, it will \nlikely soon access memory near x. \n• What if page size was 32 bytes in previous \nexample? \n• Temporal Locality \n• An instruction or data that has been recently \naccessed will likely be re-accessed soon in \nthe future\n32\nHandling TLB Miss?\nHardware Handler\n• Hardware handles the TLB miss entirely on CISC"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 25,
+        "text": "the future\n32\nHandling TLB Miss?\nHardware Handler\n• Hardware handles the TLB miss entirely on CISC \n• Older systems based on Intel x86 \n• Hardware has to know where the page tables are stored \n• The base address is stored in Page Table Base Register \n• Hardware would walk the entire page table in parallel to find the correct \nPTE and extract the translation, update and retry instruction\n33\nHandling TLB Miss?\nSoftware/OS Handler\n• Software handles the TLB miss entirely on RISC"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 26,
+        "text": "33\nHandling TLB Miss?\nSoftware/OS Handler\n• Software handles the TLB miss entirely on RISC \n• Hardware simply raises an exception on a miss (trap handler) \n• Trap handler for handling TLB miss is invoked \n• The code will look up the page table for translation, updates TLB with \nprivileged instruction and return from trap \n• At this point hardware retries the instruction  \n• There is a subtlety to context switch here - Why? \n34\nSome Caution!!\n• When returning from TLB miss"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 27,
+        "text": "34\nSome Caution!!\n• When returning from TLB miss \n• Hardware must save the PC of current instruction and again execute the same \ninstruction for retry resulting in hit \n• In usual scenario the return-from-trap goes to next instruction \n• OS should not go into infinite chain of TLB misses \n• TLB miss handlers are also code that requires address translation \n• Keep TLB miss handlers in physical memory  \n• Use some permanent translation slots for handler code\n35\nInside TLB"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 28,
+        "text": "• Use some permanent translation slots for handler code\n35\nInside TLB\n• TLB is managed by fully associative method \n• A typical TLB have 32, 64 or 128 entries \n• Hardware searches the entire TLB in parallel to find the translation \n• Other bits \n• Valid: Enty has a valid translation \n• Protection: how a page can be accessed (read only, read, etc) \n• Other bits: address space identifier, dirty bit, etc.\n36\nWhat about Context Switch?\n37\nVPN\nPFN\nValid\nProt\n2\n100\n1\nrwx \n…\n…\n…\n…\nTLB Table"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 29,
+        "text": "36\nWhat about Context Switch?\n37\nVPN\nPFN\nValid\nProt\n2\n100\n1\nrwx \n…\n…\n…\n…\nTLB Table\nInsert TLB  \nEntry\nContext Switching and TLB\n38\nVPN\nPFN\nValid\nProt\n2\n100\n1\nrwx \n…\n…\n…\n…\n2\n180\n1\nrwx\nInsert TLB  \nEntry\nTLB Table\nFlushing can be an option but… TLB miss?\nAddress Space Identifier\n39\nVPN\nPFN\nValid\nProt\nASID\n2\n100\n1\nrwx \n1\n…\n…\n…\n…\n2\n180\n1\nrwx\n2\nAddress Space Identifier (ASID) field to distinguish (8 bits)\nProcesses can Share a Page\n• Sharing can be useful, it reduces the number of physical frames"
+    },
+    {
+        "paper_id": 11,
+        "paper_name": "OSN_L10.pdf",
+        "chunk_id": 30,
+        "text": "Processes can Share a Page\n• Sharing can be useful, it reduces the number of physical frames \n40\nVPN\nPFN\nValid\nProt\nASID\n2\n100\n1\nr-x \n1\n…\n…\n…\n…\n10\n100\n1\nr-x\n2\nStill some issues!\n• TLB has limited size  \n• Which entry to replace when adding new entries? \n• What about the size of the page table? \n• Are there ways to minimise them? \n• Where will they be stored?\n41\n42\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 1,
+        "text": "Karthik Vaidhyanathan \nCS3.301 Operating Systems \nand Networks\nMemory Virtualization - Paging: Smaller Page Tables\nhttps://karthikvaidhyanathan.com\n￼1\nAcknowledgement\nThe materials used in this presentation have been gathered/adapted/generate from various \nsources as well as based on my own experiences and knowledge -- Karthik Vaidhyanathan\nSources:\n• Operating Systems: In three easy pieces, by Remzi et al.\n• Lectures on Operating Systems by Youjip Won, Hanyang University\n2"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 2,
+        "text": "• Lectures on Operating Systems by Youjip Won, Hanyang University\n2\nIllustrative Example: Array Access\n• Assume an array of 10 4-byte integers starting \nat VA 100. Assume an 8-bit VA space with 16 \nbyte pages \n• This implies 4 bits for offset and 4 bits for \nVPN \n• Each page is 24 = 16 byte size \n• How shall the virtual address space be \norganized?\n3\n\\\nIllustrative Example: Array Access\n4\n• Access to a[0] with VA 100 - How? \n• It will be a TLB miss! \n• Access to a[1] will be a TLB hit!"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 3,
+        "text": "• Access to a[0] with VA 100 - How? \n• It will be a TLB miss! \n• Access to a[1] will be a TLB hit! \n• Access to a[3] will be a TLB miss! \n• Access to a[4] to a[6] will be a hit! \n• Access to a[7] will be a miss then a[8] and a[9] \nwill be hit \n• miss, hit, hit, miss, hit, hit, hit, miss, hit, hit \n• Hit rate: 70% - Not bad!\nLocality as a factor\n• Spatial Locality \n• If a program accesses memory at x, it will \nlikely soon access memory near x. \n• What if page size was 32 bytes in previous"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 4,
+        "text": "likely soon access memory near x. \n• What if page size was 32 bytes in previous \nexample? \n• Temporal Locality \n• An instruction or data that has been recently \naccessed will likely be re-accessed soon in \nthe future\n5\nHandling TLB Miss?\nHardware Handler\n• Hardware handles the TLB miss entirely on CISC \n• Older systems based on Intel x86 \n• Hardware has to know where the page tables are stored \n• The base address is stored in Page Table Base Register"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 5,
+        "text": "• The base address is stored in Page Table Base Register \n• Hardware would walk the entire page table in parallel to find the correct \nPTE and extract the translation, update and retry instruction\n6\nHandling TLB Miss?\nSoftware/OS Handler\n• Software handles the TLB miss entirely on RISC \n• Hardware simply raises an exception on a miss (trap handler) \n• Trap handler for handling TLB miss is invoked \n• The code will look up the page table for translation, updates TLB with"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 6,
+        "text": "• The code will look up the page table for translation, updates TLB with \nprivileged instruction and return from trap \n• At this point hardware retries the instruction  \n• There is a subtlety to context switch here - Why? \n7\nSome Caution!!\n• When returning from TLB miss \n• Hardware must save the PC of current instruction and again execute the same \ninstruction for retry resulting in hit \n• In usual scenario the return-from-trap goes to next instruction"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 7,
+        "text": "• In usual scenario the return-from-trap goes to next instruction \n• OS should not go into infinite chain of TLB misses \n• TLB miss handlers are also code that requires address translation \n• Keep TLB miss handlers in physical memory  \n• Use some permanent translation slots for handler code\n8\nInside TLB\n• TLB is managed by fully associative method \n• A typical TLB have 32, 64 or 128 entries \n• Hardware searches the entire TLB in parallel to find the translation \n• Other bits"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 8,
+        "text": "• Hardware searches the entire TLB in parallel to find the translation \n• Other bits \n• Valid: Enty has a valid translation \n• Protection: how a page can be accessed (read only, read, etc) \n• Other bits: address space identifier, dirty bit, etc.\n9\nWhat about Context Switch?\n10\nVPN\nPFN\nValid\nProt\n2\n100\n1\nrwx \n…\n…\n…\n…\nTLB Table\nInsert TLB  \nEntry\nContext Switching and TLB\n11\nVPN\nPFN\nValid\nProt\n2\n100\n1\nrwx \n…\n…\n…\n…\n2\n180\n1\nrwx\nInsert TLB  \nEntry\nTLB Table\nFlushing can be an option but… TLB miss?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 9,
+        "text": "1\nrwx \n…\n…\n…\n…\n2\n180\n1\nrwx\nInsert TLB  \nEntry\nTLB Table\nFlushing can be an option but… TLB miss?\nAddress Space Identifier\n12\nVPN\nPFN\nValid\nProt\nASID\n2\n100\n1\nrwx \n1\n…\n…\n…\n…\n2\n180\n1\nrwx\n2\nAddress Space Identifier (ASID) field to distinguish (8 bits)\nProcesses can Share a Page\n• Sharing can be useful, it reduces the number of physical frames \n13\nVPN\nPFN\nValid\nProt\nASID\n2\n100\n1\nr-x \n1\n…\n…\n…\n…\n10\n100\n1\nr-x\n2\nStill some issues!\n• TLB has limited size"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 10,
+        "text": "Valid\nProt\nASID\n2\n100\n1\nr-x \n1\n…\n…\n…\n…\n10\n100\n1\nr-x\n2\nStill some issues!\n• TLB has limited size  \n• Which entry to replace when adding new entries? \n• What about the size of the page table? \n• Are there ways to minimise them? \n• Where will they be stored?\n14\nMemory Virtualization: High level view\n15\nMemory Management: A Quick Recap\n16\n17\n18\n19\n20\nThe overall address \ntranslation Process\nSize of Page Tables\n• Let us take a guess about the size of a page table"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 11,
+        "text": "translation Process\nSize of Page Tables\n• Let us take a guess about the size of a page table \n• Consider a 32 bit address space with 4 KB pages. What will be the number of \nbits for offset? \n• 12 (4 KB = 212) \n• VPN: 20 bits, think about possible translations? \n• 220 translations ~ a million mappings \n• If each mapping is 4 bytes => total 220 X 4 = 4 MB per process per page \ntable \n• What if there are 100 processes => 400 MB just for address translations!\n21\nWhat can be done to manage size?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 12,
+        "text": "21\nWhat can be done to manage size?\n• Can we come up with smaller page tables? \n• Linear page tables did help but they can be really big!! \n• Simple solution: Why not larger pages? \n• Assume a 32 bit address space but instead of 4 KB pages how about 16 \nKB pages \n• 16 KB = 214 (Offset -> 14 bits, VPN -> 18 bits) \n• 218 entries in the page table ~ 1 MB per page table (assuming 4 bytes per \nentry)  - Almost 1/4 reduction!!\n22\nIncreasing Page Size: How good is it?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 13,
+        "text": "entry)  - Almost 1/4 reduction!!\n22\nIncreasing Page Size: How good is it?\n• Larger page sizes can suffer more issues with internal fragmentation \n• Applications overly gets filled up with large pages and there will be empty \nsizes \n• Due to this issue, most system relatively small page size \n• Common size: 4 KB or 8 KB \n• Can we think of something else? \n• How about thinking in the lines of segmentation and paging?\n23\nHybrid approach: Paging and Segmentation\nCan we get the best of two worlds?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 14,
+        "text": "23\nHybrid approach: Paging and Segmentation\nCan we get the best of two worlds?\n24\nHybrid Approach: Paging and Segmentation\n• Jack Dennis, the creator of Multics had such an idea \n• Construction of Multics virtual memory system \n• Combine Paging and Segmentation was the key aspect \n• This can have a good reduction in the size of page table \n• What are the key segments in a process? \n• What was the approach used in Paging? \n• Let us revisit linear page table!\n25\nRevisiting Linear Page table"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 15,
+        "text": "• Let us revisit linear page table!\n25\nRevisiting Linear Page table\n• Consider a tiny 16 KB address space with 1 KB pages\n26\nMost of the entries  \nwill be invalid\nLots of space \nWill be wasted!!\nHybrid Approach: Paging and Segmentation\n• Instead of having one page table per process? \n• Can we have it for every segment? \n• There will be total of 3 pages \n• With segmentation \n• It was one base register \n• One bound register"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 16,
+        "text": "• With segmentation \n• It was one base register \n• One bound register \n• In hybrid, there will be those registers in the MMU - What would be this?\n27\nWhat about registers?\n• Base register and bounds register \n• Base register is about base of the page table that correspond to the segment \n• Bound indicates the end of the page table \n• Assume 32 bit VA space with 4 KB pages and address space split into three \nsegments \n• How to do addressing?\n28\nHow good is the Hybrid Approach\n• The good parts"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 17,
+        "text": "segments \n• How to do addressing?\n28\nHow good is the Hybrid Approach\n• The good parts \n• Ensures significant memory savings compared to linear page table \n• Any reason? \n• Unallocated size between stack and heap no longer takes up space in page table? \n• Some issues \n• Segmentation is used - Not quite flexible as paging \n• The problem of external fragmentation comes back - Page tables can be of arbitrary \nsize. Finding memory for them can be difficult\n29\nGoing back to the Analogy"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 18,
+        "text": "size. Finding memory for them can be difficult\n29\nGoing back to the Analogy\nOver the idea of categories\n30\nGoing back to the Analogy\n31\nIntroducing Multi-level Page Tables\n• In simple terms - Turn the page table into a tree like structure  \n• Chop up the page table into page sized chunks \n• If an entire page of page table is full of invalid entries, don’t allocate that \npage of the page table at all. \n• To track, use a simple data structure, Page Directory"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 19,
+        "text": "page of the page table at all. \n• To track, use a simple data structure, Page Directory \n• Page directory can specify where the Page of page table is located \n• It allows to ensure that a part of the page table contains no valid pages\n32\nLets revisit Linear Page Table in Action\n33\nValid\nProt\nPFN\n1\nrw \n15\n1\nrwx\n16\n0\n-\n-\n0\n-\n-\n0\n-\n-\n1\nrx\n100\n1\nrwx\n25\nMultiple levels of Mappings are Required\n34\nValid\nPFN\n1\n201\n0\n-\n0\n-\n1\n204\nThe Page Directory (PFN: 200)\nValid\nProt\nPFN\n1\nrw\n15\n0\nrwx\n16\n0\n-\n-\n0\n-\n-"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 20,
+        "text": "PFN\n1\n201\n0\n-\n0\n-\n1\n204\nThe Page Directory (PFN: 200)\nValid\nProt\nPFN\n1\nrw\n15\n0\nrwx\n16\n0\n-\n-\n0\n-\n-\nValid\nProt\nPFN\n1\nrx\n100\n0\nrwx\n25\n0\n-\n-\n0\n-\n-\nPage 0 of PT (PFN 201)\nPage 3 of PT (PFN 204)\nPage 1 and 2 are not allocated - PDBR?\nMulti-Level Page Tables has Advantages\n• Allocate page table space promotional to the address space being used \n• Each portion of the page table fits neatly within a page \n• Easier to manage memory"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 21,
+        "text": "• Each portion of the page table fits neatly within a page \n• Easier to manage memory \n• OS can simply grab the next free page when it needs to grow the page table \n• Compare with linear page table indexed by VPN requires contiguous memory \n• If page table is large, finding such block of memory may be hard! \n• Multi-level page table also comes with a cost - Any guess?\n35\nMulti-Level Page Table comes with Overhead\n• TLB Miss Scenario \n• There will be two loads from the memory"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 22,
+        "text": "• TLB Miss Scenario \n• There will be two loads from the memory \n• One for the Page directory and one for PTE itself \n• Trade-off between time and space \n• Smaller page tables, yes but not free! - Lookups are costly \n• Another issue is complexity \n• Building the multi-level tables and complicated lookups\n36\nAn Illustrative Example\n• Consider an address space of 16 KB with 64-byte pages \n• 16 KB: 214 as bits \n• 14 bit virtual address space \n• 64 byte implies - 6 bits for offset"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 23,
+        "text": "• 16 KB: 214 as bits \n• 14 bit virtual address space \n• 64 byte implies - 6 bits for offset \n• 8 bits remaining for VPN \n• Assume that 0 and 1 are for code, 4 and 5 for stack, 254 and 255 for heap \n• If it was full table then 256 entries - Assume each entry 4 bytes ~ 1 KB table\n37\nAn Illustrative Example\n• Can be divided into 16, 64 byte pages \n• Each page can hold 16 PTE (16 *4 = 64) \n• 256 entries spread over 16 pages \n• Number of entries in the Page Directory: 16  How?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 24,
+        "text": "• 256 entries spread over 16 pages \n• Number of entries in the Page Directory: 16  How? \n• Number of bits required to index into directory: 4 How? \n• Number of bits required to index into PTE: 4 How?\n38\nRepresentation\n39\nAn Illustrative Example\n• Eg: Address translation  \n• 11 1111 1000 0000 \n• 8 bits VPN: 4 bits for PDR, 4 bits for getting to PTE \n• Last 6 bits offset  \n• Try to work it out!\n40\nSolution\n• 1111 points to 101 \n• PT corresponding to PFN 101 \n• Next step is to get the PTE"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 25,
+        "text": "40\nSolution\n• 1111 points to 101 \n• PT corresponding to PFN 101 \n• Next step is to get the PTE \n• VPN (1110) corresponds to 14th entry \n• PFN of the 14th entry is 55!  \n• Add offset to 55 PFN to get the exact physical address!\n41\nMore than Two Levels\n• Its not about just two levels in Multi-level page tables \n• Deeper tree is possible \n• Why is it required? \n• Assume a 30 bit Virtual address space and 512 byte pages \n• Virtual address has 21 bits for VPN and 9 bits for offset"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 26,
+        "text": "• Virtual address has 21 bits for VPN and 9 bits for offset \n• Assuming PTE is 4 bytes, 128 PTE can fit on single page \n• 7 bits required to index into PT to get the PTE \n• Remaining 14 bits for mapping to get PT from PDR!!\n42\nMulti-level page tables\n• Page directory itself is divided into multiple pages \n• One additional meta directory on top of all directories \n• The top most one points to the right directory \n• The directory further points to the correct Page table to fetch PTE"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 27,
+        "text": "• The directory further points to the correct Page table to fetch PTE \n• The PTE and offset is combined to generate physical address \n• In case of TLB miss, the memory look up will be multi access \n• In two level itself it can be two additional access \n43\nThe overall flow\n44\nInverted Page Tables\nNot this one!\n45\nInverted Page Tables\n• Instead of having one page table per process  \n• Have one single page table for all the processes"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 28,
+        "text": "• Have one single page table for all the processes \n• Searching for an entry is like searching through entire table \n• Linear scan can be very expensive!! \n• Remember: Page tables are just data structures  \n• All crazy combinations can be though off! (Hash tables)\n46\nSome more questions needs answers!\n• What if the size of the address space is larger than the physical space? \n• Are all pages of all active processes always in main memory?"
+    },
+    {
+        "paper_id": 12,
+        "paper_name": "OSN_L11.pdf",
+        "chunk_id": 29,
+        "text": "• Are all pages of all active processes always in main memory? \n• All of them may not fit in the main memory - so how does it work? \n• OS uses a part of the disk (swap space) to store pages that are not active in \nuse - How does that work?\n47\n48\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 1,
+        "text": "Karthik Vaidhyanathan \nCS3.301 Operating Systems \nand Networks\nMemory Virtualization - Paging: Mechanisms and Policies\nhttps://karthikvaidhyanathan.com\n￼1\nAcknowledgement\nThe materials used in this presentation have been gathered/adapted/generate from various \nsources as well as based on my own experiences and knowledge -- Karthik Vaidhyanathan\nSources:\n• Operating Systems: In three easy pieces, by Remzi et al.\n• Lectures on Operating Systems by Youjip Won, Hanyang University\n2\n3"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 2,
+        "text": "• Lectures on Operating Systems by Youjip Won, Hanyang University\n2\n3\nThe overall address \ntranslation Process\nThe overall Flow of Multi-level page tables\n4\nSome more questions needs answers!\n• What if the size of the address space is larger than the physical space? \n• Are all pages of all active processes always in main memory? \n• All of them may not fit in the main memory - so how does it work? \n• OS uses a part of the disk (swap space) to store pages that are not active in"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 3,
+        "text": "• OS uses a part of the disk (swap space) to store pages that are not active in \nuse - How does that work?\n5\nWhat about Memory Hierarchy?\n• Not every page needs to be available in physical memory \n• Use additional level of memory  \n• OS can stash away portions of address spaces that are currently not in \ndemand \n• What is something that has more memory than physical memory? \n• What about hard disk? But how?\n6\nMoving between Physical Memory and Disk\nDemand Paging\n• How can OS make use of the"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 4,
+        "text": "6\nMoving between Physical Memory and Disk\nDemand Paging\n• How can OS make use of the \nslower, larger and faster, smaller \ndevice more effectively? \n• This allows to provide the \nillusion of large virtual address \nspace \n• Think about manually moving \npieces of code and data in and \nout of memory as needed\n7\nLeverage Swap Space!!\n8\nhttps://prateekvjoshi.com/2015/03/21/how-to-add-swap-space-on-ubuntu/\nLeverage Swap Space\n• Enables OS to swap out some pages to swap space (in disk)"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 5,
+        "text": "Leverage Swap Space\n• Enables OS to swap out some pages to swap space (in disk) \n• This is much needed in multi-programming \n• Physical memory cannot hold all the pages - Always limited \n• Swap Space: Dedicated space in the memory which can be used by OS to \nswap in and out pages \n• OS should be able to read and write page sized units from/to swap space \n• How does OS remember the location of page in swap space?\n9\nSwap Spaces\n10\nSwap Spaces"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 6,
+        "text": "• How does OS remember the location of page in swap space?\n9\nSwap Spaces\n10\nSwap Spaces\n• The use of swap space allows OS to give perception that process has \nabundant memory \n• OS can take from memory and add it to swap space \n• Swapping provides a big support to OS for memory management \n• How to make use of swap? \n• When to use swap?  \n• How to make memory management work?\n11\nCan we not leverage present bit?\n• In usual scenario, if there is TLB miss \n• OS gets the PTE from the page table"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 7,
+        "text": "• In usual scenario, if there is TLB miss \n• OS gets the PTE from the page table \n• But if we need to use swap \n• The OS needs to know if the page is in the physical memory \n• Leverages the use of present bit \n• If present bit is 1, page is in the page table \n• If present bit is 0, page is in the swap space\n12\nPage Fault\n• The act of accessing page that is not there in the physical memory \n• When a page is not in the physical memory \n• Hardware does not know how to handle it, raises exception"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 8,
+        "text": "• Hardware does not know how to handle it, raises exception \n• The OS has to service the page fault \n• Piece of code to achieve this - Page Fault Handler \n• This needs to be done both in the case of hardware or software-managed \nTLB\n13\nPage Fault\n• How does OS know where to find a page during page fault? \n• OS can make use of bits in PTE (PFN) to store such information \n• On page fault \n• OS searches through PTEs \n• Gets the address from the PFN \n• Page fault handling involves Disk I/O"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 9,
+        "text": "• Gets the address from the PFN \n• Page fault handling involves Disk I/O \n• There is a possibility for Context-switch - How?\n14\nPage Fault and Context Switches\n• On page fault \n• OS has to handle the fault \n• The process will be moved to a blocked state \n• OS will be free to run other process \n• On the servicing of page fault -> Another process can be executed  \n• What if the memory is full?  \n• Some pages has to be moved out of physical memory"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 10,
+        "text": "• What if the memory is full?  \n• Some pages has to be moved out of physical memory \n• The process of swapping pages in/out from/of memory - Page Replacement!\n15\nPage Fault Control Flow\n16\nHardware Perspective\nOS Perspective\nPage Replacement Policy\n• How can the OS decide which pages to evict form the memory? \n• Makes use of a replacement policy \n• Goal is to maximize page access from memory \n• If we treat physical (main) memory as cache \n• Goal is to minimize cache misses"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 11,
+        "text": "• If we treat physical (main) memory as cache \n• Goal is to minimize cache misses \n• In other words, goal is to maximize number of times page is read from/\nwritten to in main memory\n17\nDefining a metric\n• % of hits to cache = Cache Hit \n• % of misses on cache = Cache Miss \n• Average Memory Access Time (AMAT) \n•\n \n•\n  - Cost of accessing Memory \n•\n  - Cost of accessing Disk\nAMAT = (Hit% * TM) + (Miss% * TD)\nTM\nTD\n18\nA Small Illustration\n• Consider a tiny address space of 4 KB with 16 pages"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 12,
+        "text": "TM\nTD\n18\nA Small Illustration\n• Consider a tiny address space of 4 KB with 16 pages \n• Page size: 256 bytes; VPN: 4 bits and offset: 8 bits \n• Assume that every page except Page 3 are in virtual memory \n• Sequence: hit, hit, hit, miss, hit, hit, hit, hit, hit, hit \n• Hit% = 90, 10% mis rate \n• AMAT = 0.9 * 100 (nano seconds) + 0.1*10 (microseconds) ~ 1 ms \n• What if hit rate is 99.9%?  \n• The cost of disk access can be so high - A single miss is very costly!!\n19\nOptimal Replacement Policy"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 13,
+        "text": "19\nOptimal Replacement Policy\n• Developed by Belady, many years ago, also known as MIN \n• Simple approach - replace the page that will be accessed farthest in future \n• If some page needs to be evicted \n• Evict the page that is needed farthest from now \n• Pages in the cache are more important now than the pages that will be \naccess farthest in future  \n• Known as the optimal policy - not practical!\n20\nOptimal Replacement Policy"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 14,
+        "text": "• Known as the optimal policy - not practical!\n20\nOptimal Replacement Policy\n• Consider a stream of Virtual pages: 0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1 cache size: 3\n21\nAccess\nHit/Miss?\nEvict\nCache State\n0\nMiss\n0\n1\nMiss\n0,1\n2\nMiss\n0, 1, 2\n0\nHit\n0, 1, 2\n1\nHit\n0, 1, 2\n3\nMiss\n2\n0, 1, 3\n0\nHit\n0, 1, 3\n3\nHit\n0, 1, 3\n1\nHit\n0, 1, 3\n2\nMiss\n3 (0 or 3)\n0, 1, 2\n1\nHit\n0, 1, 2\nHits: 6/11\nOptimal Replacement Policy\n• 2 is replaced first in the example as it is required least in future compared to \nothers"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 15,
+        "text": "• 2 is replaced first in the example as it is required least in future compared to \nothers \n• The first three access are misses - Cache is in empty state \n• This is called cold-start miss or compulsory miss \n• Optimal is like an ideal policy for any set of access \n• Very difficult to implement as in reality future is not known apriori! \n• What can be a good alternative?\n22\nFIFO Policy\nFirst in First Out\n• Earlier systems avoided the complexity to implement the optimal policy"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 16,
+        "text": "First in First Out\n• Earlier systems avoided the complexity to implement the optimal policy \n• Simple first in first out approach \n• Pages are placed in a queue  \n• When need for eviction: Evict the pages on the top \n• Advantage: Very easy to implement \n• At any point, evict the one that came first!\n23\nFIFO Policy\n• Consider access to a stream of Virtual pages: 0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1, \ncache size: 3 pages\n24\nAccess\nHit/Miss?\nEvict\nCache State\n0\nMiss\n0\n1\nMiss\n0,1\n2\nMiss\n0, 1, 2\n0\nHit"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 17,
+        "text": "cache size: 3 pages\n24\nAccess\nHit/Miss?\nEvict\nCache State\n0\nMiss\n0\n1\nMiss\n0,1\n2\nMiss\n0, 1, 2\n0\nHit\n-> 0, 1, 2\n1\nHit\n-> 0, 1, 2\n3\nMiss\n0\n-> 1, 2, 3\n0\nMiss\n1\n-> 2, 3, 0\n3\nHit\n-> 2, 3, 0\n1\nMiss\n2\n-> 3, 0, 1\n2\nMiss\n3\n-> 0, 1, 2\n1\nHit\n-> 0, 1, 2\nNeeds  \nImprovement !!\nHits: 4/11\nBelady’s Anomaly\n• Consider a stream 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, cache size: 3\n25\nAccess\nHit/Miss?\nEvict\nCache State\n1\nMiss\n1\n2\nMiss\n1, 2\n3\nMiss\n1, 2, 3\n4\nMiss\n1\n2, 3, 4\n1\nMiss\n2\n3, 4, 1\n2\nMiss\n3\n4, 1, 2\n5\nMiss\n4"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 18,
+        "text": "1\nMiss\n1\n2\nMiss\n1, 2\n3\nMiss\n1, 2, 3\n4\nMiss\n1\n2, 3, 4\n1\nMiss\n2\n3, 4, 1\n2\nMiss\n3\n4, 1, 2\n5\nMiss\n4\n1, 2, 5\n1\nHit\n1, 2, 5\n2\nHit\n1, 2, 5\n3\nMiss\n1\n2, 5,3\n4\nMiss\n2\n5, 3, 4\n5\nHit\n5, 3, 4\nWhat if  \nCache size is 4?\nHits: 3/12\nBelady’s Anomaly\n• Consider a stream 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, cache size: 4                                  \n26\nAccess\nHit/Miss?\nEvict\nCache State\n1\nMiss\n1\n2\nMiss\n1, 2\n3\nMiss\n1, 2, 3\n4\nMiss\n1, 2, 3, 4\n1\nHit\n1, 2, 3, 4\n2\nHit\n1, 2, 3, 4\n5\nMiss\n1\n2, 3, 4, 5\n1\nMiss\n2"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 19,
+        "text": "3\nMiss\n1, 2, 3\n4\nMiss\n1, 2, 3, 4\n1\nHit\n1, 2, 3, 4\n2\nHit\n1, 2, 3, 4\n5\nMiss\n1\n2, 3, 4, 5\n1\nMiss\n2\n3, 4, 5, 1\n2\nMiss\n3\n4, 5, 1, 2\n3\nMiss\n4\n5, 1, 2, 3\n4\nMiss\n5\n1, 2, 3, 4\n5\nMiss\n1\n2, 3, 4, 5\nSomething  \nstrange?\nHits: 2/12\nRandom Policy\n• Picks a random page to replace under memory pressure \n• Has properties similar to FIFO - very easy to implement \n• Random totally depends on luck to get it right \n• Need to run multiple times to get good approximation"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 20,
+        "text": "• Need to run multiple times to get good approximation \n• May perform a touch better than FIFO but little less than optimal \n• How does that work?\n27\nRandom Policy\n• Consider access to a stream of Virtual pages: 0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1, \ncache size: 3 pages\n28\nAccess\nHit/Miss?\nEvict\nCache State\n0\nMiss\n0\n1\nMiss\n0, 1\n2\nMiss\n0, 1, 2\n0\nHit\n0, 1, 2\n1\nHit\n0, 1, 2\n3\nMiss\n1\n0, 2, 3\n0\nHit\n0, 2, 3\n3\nHit\n0, 2, 3\n1\nMiss\n2\n0, 3, 1\n2\nMiss\n0\n3, 1, 2\n1\nHit\n3, 1, 2\nHits: 5/11\nLeast Recently Used (LRU)"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 21,
+        "text": "3\nHit\n0, 2, 3\n1\nMiss\n2\n0, 3, 1\n2\nMiss\n0\n3, 1, 2\n1\nHit\n3, 1, 2\nHits: 5/11\nLeast Recently Used (LRU)\n• As done in scheduling can we use history as a guide? \n• Idea: If a page was referenced recently, it may be likely to be referenced again \n• The historical information that page replacement can use: Frequency \n• The more recently a page has been accessed, it should not be replaced soon \n• LRU: replaces the least recently used page"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 22,
+        "text": "• LRU: replaces the least recently used page \n• Works well due to locality of references (Temporal locality here)\n29\nLeast Recently Used \n• Consider access to a stream of Virtual pages: 0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1, \ncache size: 3 pages\n30\nAccess\nHit/Miss?\nEvict\nCache State\n0\nMiss\n0\n1\nMiss\n0, 1\n2\nMiss\n0, 1, 2\n0\nHit\n1, 2, 0\n1\nHit\nLRU -> 2, 0, 1\n3\nMiss\n2\nLRU -> 0, 1, 3\n0\nHit\nLRU -> 1, 3, 0\n3\nHit\nLRU -> 1, 0, 3\n1\nHit\nLRU -> 0, 3, 1\n2\nMiss\n0\nLRU -> 3, 1, 2\n1\nHit\nLRU ->  3, 2, 1\nHits: 6/11"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 23,
+        "text": "3\nHit\nLRU -> 1, 0, 3\n1\nHit\nLRU -> 0, 3, 1\n2\nMiss\n0\nLRU -> 3, 1, 2\n1\nHit\nLRU ->  3, 2, 1\nHits: 6/11\nImplementing LRU\n• How to implement policies like LRU? \n• OS is not involved in every memory access - How does it know which page is \nthe least recently used? \n• Hardware can help along with some approximations \n• When a page is accessed, MMU can set the “accessed” bit to 1 in PTE \n• It is the responsibility of OS to clear the bit \n• How can the “accessed” bit be used by the OS to implement LRU?"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 24,
+        "text": "• How can the “accessed” bit be used by the OS to implement LRU?\n31\nImplementing LRU\n32\n• Simple and early approach, many approaches exist \n• When replacement needs to be done, OS checks if \na page, P pointed to has use bit 1 or 0 \n• If use bit is 1, set that to 0 and go to the next \npage \n• If use bit is 0, that page becomes the victim for \neviction \n• Avoid repetitive scanning, not the optimal, still \nworks better \n• Improved version makes use of dirty bit\nImplementing LRU"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 25,
+        "text": "works better \n• Improved version makes use of dirty bit\nImplementing LRU\n• If a page has been modified \n• It has to be pushed to disk and write to disk needs to be done \n• If not, if page is clean, it can simply be replaced - overhead is less! \n• Make use of a new bit - modified or dirty bit in the PTE \n• If a page has been recently modified -> dirty bit is set to 1 \n• If the page is clean and not modified -> dirty bit is set to 0"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 26,
+        "text": "• If the page is clean and not modified -> dirty bit is set to 0 \n• Clock algorithm first scans for pages that are both unused and clean  \n• If no page with both unused and clean status, evict unused and dirty pages\n33\nThrashing\n• What to do if the memory is oversubscribed? \n• Memory demands of running processes \nexceeds available physical memory \n• System will be constantly paging - \nThrashing \n• One approach is admission control \n• Try to run only a subset of processes"
+    },
+    {
+        "paper_id": 13,
+        "paper_name": "OSN_L12.pdf",
+        "chunk_id": 27,
+        "text": "Thrashing \n• One approach is admission control \n• Try to run only a subset of processes \ninstead of trying to accommodate \neverything \n• More aggressive approach: Kill memory \nintensive processes\n34\n35\nThank you \nCourse site: karthikv1392.github.io/cs3301_osn \nEmail: karthik.vaidhyanathan@iiit.ac.in \nTwitter: @karthi_ishere"
     }
 ]

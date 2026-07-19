@@ -1,7 +1,7 @@
 import os
 import json
 
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Form
 
 from src.models import QueryRequest
 from src.hybrid_search import search
@@ -92,14 +92,19 @@ def query_stream(request: QueryRequest):
 
 
 @app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
+async def upload_pdf(
+    file: UploadFile = File(...),
+    session_id: str = Form(...)
+):
 
     save_path = os.path.join("data", file.filename)
 
     with open(save_path, "wb") as f:
         f.write(await file.read())
 
-    index_single_pdf(file.filename)
+    index_single_pdf(file.filename,session_id)
+
+    print(session_id)
 
     return {
         "message": "Document uploaded and indexed successfully",

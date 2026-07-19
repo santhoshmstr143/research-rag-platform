@@ -4,8 +4,11 @@ import { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { v4 as uuidv4 } from "uuid";
 
 function App() {
+
+    const sessionId = useRef(null);
 
     const [question, setQuestion] = useState("");
 
@@ -65,7 +68,8 @@ function App() {
                     },
                     body: JSON.stringify({
                         question: userQuestion,
-                        papers: selectedPapers
+                        papers: selectedPapers,
+                        session_id: sessionId.current
                     })
                 }
             );
@@ -202,6 +206,8 @@ function App() {
 
             formData.append("file", file);
 
+            formData.append("session_id", sessionId.current);
+
             await axios.post(
                 "http://127.0.0.1:8000/upload",
                 formData
@@ -248,6 +254,17 @@ function App() {
     }
 
     useEffect(()=>{
+        let id = localStorage.getItem("session_id");
+
+        if (!id) {
+
+            id = uuidv4();
+
+            localStorage.setItem("session_id", id);
+
+        }
+
+        sessionId.current = id;
 
         loadPapers();
 
