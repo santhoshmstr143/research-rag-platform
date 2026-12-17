@@ -18,7 +18,26 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 
 def index_single_pdf(filename, session_id):
 
+    text = extract_text(filename)
+
+    chunks = create_chunks(text)
+
+    if len(chunks) == 0:
+        raise ValueError(
+            "No text could be extracted from this PDF (is it scanned?)"
+        )
+
     db = SessionLocal()
+
+    try:
+        save_to_db(db, filename, session_id, chunks)
+    finally:
+        db.close()
+
+    add_to_index(filename, chunks)
+
+
+def save_to_db(db, filename, session_id, chunks):
 
     session = db.query(Session).filter(
         Session.session_id == session_id
@@ -26,40 +45,31 @@ def index_single_pdf(filename, session_id):
 
     if session is None:
 
-        session = Session(
-            session_id=session_id
-        )
+        db.add(Session(session_id=session_id))
+        db.flush()
 
-        db.add(session)
-
-        db.commit()
-    
     paper = Paper(
         session_id=session_id,
         paper_name=filename
     )
 
     db.add(paper)
+    db.flush()
 
-    db.commit()
-
-    db.refresh(paper)
-    
-    text = extract_text(filename)
-
-    chunks = create_chunks(text)
-    
     for idx, chunk in enumerate(chunks):
 
-        db_chunk = Chunk(
-            paper_id=paper.id,
-            chunk_index=idx + 1,
-            chunk_text=chunk
+        db.add(
+            Chunk(
+                paper_id=paper.id,
+                chunk_index=idx + 1,
+                chunk_text=chunk
+            )
         )
 
-        db.add(db_chunk)
-
     db.commit()
+
+
+def add_to_index(filename, chunks):
 
     with open(
         os.path.join(INDEX_DIR, "chunks.json"),
@@ -123,5 +133,3 @@ def index_single_pdf(filename, session_id):
 
     print("Added", filename)
     print("New vectors:", len(new_vectors))
-    
-    db.close()

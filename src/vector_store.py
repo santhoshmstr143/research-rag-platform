@@ -9,7 +9,7 @@ from chunk import create_chunks
 
 def build_vector_store():
 
-    text = extract_text("text1.pdf")
+    text = extract_text("OSN_L01.pdf")
 
     chunks = create_chunks(text)
 

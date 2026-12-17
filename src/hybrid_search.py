@@ -1,4 +1,5 @@
 import json
+import re
 import faiss
 import numpy as np
 
@@ -21,6 +22,11 @@ chunks = None
 bm25 = None
 
 
+def tokenize(text):
+
+    return re.findall(r"\w+", text.lower())
+
+
 def load_indexes():
 
     global index, chunks, bm25
@@ -40,7 +46,7 @@ def load_indexes():
     for chunk in chunks:
 
         tokenized_chunks.append(
-            chunk["text"].lower().split()
+            tokenize(chunk["text"])
         )
 
     bm25 = BM25Okapi(tokenized_chunks)
@@ -49,49 +55,44 @@ def load_indexes():
 load_indexes()
 
 
-def retrieve(query, selected_papers=[]):
+def retrieve(query, selected_papers=None):
+
+    if index is None or chunks is None or len(chunks) == 0:
+        return [], []
 
     query_embedding = embedding_model.encode([query])
     query_embedding = np.array(query_embedding).astype("float32")
-    
-    filtered_indices = []
 
-    if len(selected_papers) == 0:
-
-        filtered_indices = list(range(len(chunks)))
-
+    if selected_papers:
+        allowed = {
+            i for i, chunk in enumerate(chunks)
+            if chunk["paper_name"] in selected_papers
+        }
     else:
+        allowed = set(range(len(chunks)))
 
-        for i, chunk in enumerate(chunks):
+    if not allowed:
+        return [], []
 
-            if chunk["paper_name"] in selected_papers:
+    # Search the whole index, then keep only chunks from the selected
+    # papers, so filtering never leaves us with zero candidates.
+    _, faiss_indices = index.search(query_embedding, k=index.ntotal)
 
-                filtered_indices.append(i)
+    faiss_top = [
+        int(i) for i in faiss_indices[0]
+        if i >= 0 and int(i) in allowed
+    ][:20]
 
-    k = min(20, index.ntotal)
+    bm25_scores = bm25.get_scores(tokenize(query))
 
-    _, faiss_indices = index.search(query_embedding, k=k)
-
-    bm25_scores = bm25.get_scores(
-        query.lower().split()
-    )
-
-    bm25_indices = np.argsort(bm25_scores)[::-1][:5]
+    bm25_top = [
+        int(i) for i in np.argsort(bm25_scores)[::-1]
+        if int(i) in allowed
+    ][:5]
 
     merged_indices = []
 
-    for i in faiss_indices[0]:
-
-        if i not in filtered_indices:
-            continue
-
-        if i not in merged_indices:
-            merged_indices.append(i)
-            
-    for i in bm25_indices:
-
-        if i not in filtered_indices:
-            continue
+    for i in faiss_top + bm25_top:
 
         if i not in merged_indices:
             merged_indices.append(i)
@@ -148,7 +149,7 @@ def retrieve(query, selected_papers=[]):
     return retrieved_chunks, unique_sources
 
 
-def search(query, selected_papers=[]):
+def search(query, selected_papers=None):
 
     retrieved_chunks, retrieved_metadata = retrieve(
         query,

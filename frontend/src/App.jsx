@@ -74,6 +74,10 @@ function App() {
                 }
             );
 
+            if (!response.ok) {
+                throw new Error(`Server error ${response.status}`);
+            }
+
             const reader = response.body.getReader();
 
             const decoder = new TextDecoder();
@@ -90,7 +94,7 @@ function App() {
 
                 if (done) break;
 
-                buffer += decoder.decode(value);
+                buffer += decoder.decode(value, { stream: true });
 
                 const lines = buffer.split("\n");
 
@@ -111,6 +115,12 @@ function App() {
                     else if (event.type === "sources") {
 
                         sources = event.content;
+
+                    }
+
+                    else if (event.type === "error") {
+
+                        answer += (answer ? "\n\n" : "") + event.content;
 
                     }
 
@@ -226,7 +236,7 @@ function App() {
 
             console.log(error);
 
-            alert("Upload failed.");
+            alert(error.response?.data?.detail || "Upload failed.");
 
         }
         finally {

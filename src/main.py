@@ -5,7 +5,7 @@ from extract import extract_text
 from chunk import create_chunks
 
 
-text = extract_text("text1.pdf")
+text = extract_text("OSN_L01.pdf")
 
 print("Text extracted successfully")
 print("Total characters:", len(text))

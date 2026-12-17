@@ -7,7 +7,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-pdf_path = BASE_DIR / "data" / "text1.pdf"
+pdf_path = BASE_DIR / "data" / "OSN_L01.pdf"
 
 text = extract_text(str(pdf_path))
 
