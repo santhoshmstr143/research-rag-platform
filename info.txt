@@ -1,0 +1,688 @@
+================================================================================
+                        RESEARCH RAG PLATFORM - info.txt
+              Technical documentation of the current implementation
+================================================================================
+
+Everything below describes the code as it exists in this repository
+(latest commit at time of writing: e9b1f35 "Fix paper filtering, harden uploads
+and streaming, update README"). Statements marked "Suggestion" are not
+implemented.
+
+--------------------------------------------------------------------------------
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+
+In simple words
+---------------
+You put PDF documents (currently 12 Operating Systems lecture PDFs,
+data/OSN_L01.pdf ... data/OSN_L12.pdf) into the app, then ask questions in a
+chat window. The app finds the most relevant passages in those PDFs and asks
+Google Gemini to answer using ONLY those passages. The answer is shown word by
+word as it is generated, together with the PDF name and chunk number it came
+from. You can upload more PDFs from the browser and choose which PDFs a
+question should search.
+
+Technically
+-----------
+A local full-stack Retrieval-Augmented Generation (RAG) application:
+  - Backend: Python FastAPI app (src/api.py).
+  - Retrieval: hybrid search = FAISS vector search (Sentence Transformers
+    embeddings "all-MiniLM-L6-v2") + BM25 keyword search (rank-bm25), merged and
+    reranked with a Cross-Encoder ("cross-encoder/ms-marco-MiniLM-L-6-v2").
+  - Generation: Google Gemini "gemini-2.5-flash" through the google-genai SDK,
+    streaming or non-streaming.
+  - Storage: the searchable index lives in files (indexes/faiss_index.bin and
+    indexes/chunks.json). Uploaded papers are ALSO recorded in a PostgreSQL
+    database (tables sessions, papers, chunks) via SQLAlchemy.
+  - Frontend: single-page React 19 app built with Vite (frontend/).
+
+Type of application: local web application (browser UI + local API server).
+Target users: a student/researcher querying their own documents (inferred from
+the lecture-PDF data set and the prompt "You are an expert teaching assistant").
+
+Implementation status
+---------------------
+Implemented:
+  - PDF text extraction, chunking, embedding, FAISS + BM25 hybrid retrieval,
+    cross-encoder reranking, Gemini answering (streamed and non-streamed).
+  - PDF upload with immediate indexing.
+  - Restricting a question to selected papers.
+  - React chat UI with Markdown rendering, sources, chat-history sidebar.
+  - Recording uploads (session, paper, chunks) in PostgreSQL.
+Partially implemented:
+  - Sessions: the frontend creates a session id and sends it with every
+    request, but the backend only uses it when saving an upload to PostgreSQL.
+    Retrieval and the paper list are NOT per session; every user sees and
+    searches all papers.
+  - PostgreSQL: written to on upload, never read by the application. Papers
+    indexed by src/index_documents.py (the 12 bundled PDFs) are not in the
+    database at all. At time of writing the database held 1 session, 2 papers,
+    27 chunks, while the file index held 12 papers / 328 chunks.
+Not implemented (not identified in the current codebase):
+  - Authentication / authorization, conversation memory, deleting papers,
+    automated tests, deployment configuration.
+Legacy / experiment scripts: src/main.py, src/embed.py, src/vector_store.py,
+  src/search.py, src/bm25_search.py, src/reranker.py (see section 5).
+
+--------------------------------------------------------------------------------
+2. TECHNOLOGY STACK (only what the code actually uses)
+--------------------------------------------------------------------------------
+
+Versions are taken from requirements.txt (Python) and frontend/package-lock.json
+(JavaScript). Python interpreter in the local venv: 3.13.7. PostgreSQL server
+observed locally: 16.15.
+
+Backend (Python)
+  fastapi 0.138.1           HTTP API, routing, request validation, CORS
+                            middleware, StreamingResponse. File: src/api.py
+  uvicorn 0.49.0            ASGI server that runs src.api:app
+  pydantic 2.13.4           Request model QueryRequest (src/models.py)
+  python-multipart 0.0.32   Required by FastAPI for File/Form in /upload
+  PyMuPDF 1.27.2.3 (fitz)   PDF text extraction (src/extract.py)
+  langchain-text-splitters 1.1.2
+                            RecursiveCharacterTextSplitter (src/chunk.py).
+                            Only this splitter is used; no other LangChain parts.
+  sentence-transformers 5.6.0
+                            SentenceTransformer("all-MiniLM-L6-v2") embeddings
+                            (src/hybrid_search.py, src/upload.py,
+                            src/index_documents.py) and
+                            CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+                            reranker (src/hybrid_search.py). Models download
+                            from the Hugging Face Hub on first use.
+  torch 2.12.1 / transformers 5.12.1
+                            Runtime used by sentence-transformers.
+  faiss-cpu 1.14.3          Vector index IndexFlatL2 (exact L2 distance)
+  numpy 2.5.0               float32 arrays for FAISS, argsort for BM25
+  rank-bm25 0.2.2           BM25Okapi keyword scoring
+  google-genai 2.10.0       Gemini client (src/gemini.py)
+  python-dotenv 1.2.2       Loads .env (src/gemini.py, src/database.py)
+  SQLAlchemy 2.0.51         ORM, engine, sessions (src/database.py,
+                            src/db_models.py, src/upload.py)
+  psycopg2-binary 2.9.12    PostgreSQL driver used by SQLAlchemy
+
+  requirements.txt is a full `pip freeze`; it also lists packages that are not
+  imported by project code (e.g. google-ai-generativelanguage,
+  google-api-python-client, langsmith, scikit-learn, CUDA/nvidia packages
+  pulled in by torch).
+
+Frontend (JavaScript)
+  react / react-dom 19.2.7  UI (frontend/src/App.jsx, main.jsx)
+  vite 8.1.0                Dev server and build tool
+  @vitejs/plugin-react 6.0.3  React support in Vite (frontend/vite.config.js)
+  axios 1.18.1              GET /papers and POST /upload
+  (browser fetch API)       POST /query/stream (streaming body reader)
+  react-markdown 10.1.0     Renders answers as Markdown
+  remark-gfm 4.0.1          GitHub-flavoured Markdown (tables, lists, etc.)
+  uuid 14.0.1               Generates the session id (v4)
+  oxlint 1.71.0             Linter (npm run lint, frontend/.oxlintrc.json)
+  Plain CSS                 frontend/src/App.css; no CSS framework
+  Package manager: npm (package-lock.json)
+
+External services
+  Google Gemini API (model "gemini-2.5-flash")
+  Hugging Face Hub (model downloads only)
+  Local PostgreSQL
+
+--------------------------------------------------------------------------------
+3. ARCHITECTURE
+--------------------------------------------------------------------------------
+
+High-level
+
+```mermaid
+flowchart LR
+    U[User browser] --> FE[React app<br/>frontend/src/App.jsx<br/>localhost:5173]
+    FE -->|HTTP 127.0.0.1:8000| API[FastAPI<br/>src/api.py]
+    API --> HS[src/hybrid_search.py<br/>retrieve / search]
+    API --> UP[src/upload.py<br/>index_single_pdf]
+    HS --> IDX[(indexes/faiss_index.bin<br/>indexes/chunks.json)]
+    HS --> GM[src/gemini.py]
+    GM --> GEM[Google Gemini API]
+    UP --> DATA[(data/*.pdf)]
+    UP --> IDX
+    UP --> PG[(PostgreSQL<br/>sessions/papers/chunks)]
+    UP -->|load_indexes| HS
+```
+
+Layers
+  - Presentation: one React component (App) holding all state.
+  - API layer: src/api.py. No separate controllers/services packages; route
+    functions call module functions directly.
+  - Retrieval/generation: src/hybrid_search.py (+ prompt_builder.py, gemini.py).
+  - Ingestion: src/upload.py (single PDF at runtime), src/index_documents.py
+    (full rebuild from data/, run manually).
+  - Persistence: files under indexes/ (source of truth for search) and
+    PostgreSQL (write-only record of uploads).
+
+In-memory state: src/hybrid_search.py loads the FAISS index, chunks list and
+BM25 object into module-level globals (index, chunks, bm25) at import time via
+load_indexes(). After each upload, src/upload.py calls load_indexes() again so
+new content is searchable without restarting. Both ML models are loaded once
+at import time.
+
+Authentication / authorization architecture: none (not identified in the
+current codebase).
+
+--------------------------------------------------------------------------------
+4. DIRECTORY STRUCTURE AND FILES
+--------------------------------------------------------------------------------
+
+research-rag-platform/
+├── .env                    Local secrets (git-ignored). Not to be committed.
+├── .gitignore              Ignores venv/, .env, output/, node_modules, dist,
+│                           __pycache__, IDE files, logs
+├── README.md               Project readme with setup instructions
+├── info.txt                This file
+├── requirements.txt        Python dependency freeze
+├── data/                   PDFs that are indexed (OSN_L01..OSN_L12.pdf) and
+│                           where uploads are saved
+├── indexes/
+│   ├── faiss_index.bin     FAISS IndexFlatL2, 384-dim vectors (generated)
+│   └── chunks.json         Chunk metadata, same order as FAISS vectors
+│                           (generated)
+├── output/                 Git-ignored. Contains chunks.json written by
+│                           src/main.py, and a file "ghi" that is not
+│                           referenced by any code (purpose not identified).
+├── venv/                   Local virtual environment (git-ignored)
+├── src/                    Python backend
+└── frontend/               React app
+
+Backend files (src/)
+--------------------
+src/__init__.py          Empty; makes src a package so `src.api` imports work.
+
+src/api.py  [ESSENTIAL - backend entry point]
+  Creates `app = FastAPI()`, adds CORSMiddleware allowing
+  http://localhost:5173 and http://127.0.0.1:5173. Defines endpoints
+  GET /, POST /query, POST /query/stream, POST /upload, GET /papers
+  (details in section 6). Imports: src.models.QueryRequest,
+  src.hybrid_search.search/retrieve, src.upload.index_single_pdf,
+  src.gemini.stream_answer, src.prompt_builder.build_prompt.
+
+src/models.py  [ESSENTIAL]
+  QueryRequest(BaseModel): question: str (required), papers: list[str] = [],
+  session_id: str (required).
+
+src/hybrid_search.py  [ESSENTIAL - retrieval core]
+  At import: loads embedding_model (all-MiniLM-L6-v2), reranker
+  (ms-marco-MiniLM-L-6-v2) and calls load_indexes().
+  tokenize(text): lowercase, regex \w+ tokens.
+  load_indexes(): reads indexes/faiss_index.bin and indexes/chunks.json,
+    builds BM25Okapi over tokenized chunk texts; stores in globals.
+  retrieve(query, selected_papers=None) -> (chunk_texts, sources):
+    1. Returns ([], []) if no index/chunks.
+    2. allowed = indices of chunks whose paper_name is in selected_papers
+       (all chunks if selected_papers is empty/None); ([], []) if none.
+    3. FAISS: searches the whole index (k = index.ntotal), keeps the first
+       20 results that are in allowed.
+    4. BM25: scores all chunks, keeps the top 5 in allowed.
+    5. Merges both lists without duplicates (FAISS first).
+    6. Cross-encoder scores (query, chunk_text) pairs; sorts descending.
+    7. Returns the top 3 chunk texts and de-duplicated sources
+       [{paper_name, chunk_id}].
+  search(query, selected_papers=None) -> (answer, sources): retrieve +
+    build_prompt + generate_answer.
+  `python -m src.hybrid_search` runs an interactive terminal question.
+
+src/prompt_builder.py  [ESSENTIAL]
+  build_prompt(context, question): joins chunks with blank lines; instructs the
+  model to act as a teaching assistant, answer ONLY from context, combine
+  chunks, and otherwise reply exactly "I don't know based on the provided
+  documents."
+
+src/gemini.py  [ESSENTIAL]
+  Loads .env; raises ValueError("GEMINI_API_KEY not found in .env file") at
+  import if missing. Creates genai.Client.
+  generate_answer(prompt): client.models.generate_content(model=
+    "gemini-2.5-flash") -> response.text.
+  stream_answer(prompt): generate_content_stream, yields each non-empty
+    chunk.text.
+  Contains commented-out debug/mock versions of stream_answer (inactive).
+
+src/upload.py  [ESSENTIAL - runtime ingestion]
+  Loads its own SentenceTransformer("all-MiniLM-L6-v2") at import.
+  index_single_pdf(filename, session_id):
+    1. extract_text(filename) -> create_chunks(text); raises ValueError if
+       no chunks (e.g. scanned PDF).
+    2. save_to_db(): opens SessionLocal; inserts Session row if the
+       session_id is new; inserts Paper; inserts one Chunk per chunk
+       (chunk_index from 1); single commit; session always closed.
+    3. add_to_index(): reads chunks.json; paper_id = max existing + 1;
+       encodes chunks; appends metadata; adds vectors to FAISS; writes both
+       files; calls src.hybrid_search.load_indexes().
+
+src/extract.py  [ESSENTIAL]
+  extract_text(pdf_name): opens BASE_DIR/data/<pdf_name> with PyMuPDF and
+  concatenates page.get_text() of every page. BASE_DIR = project root.
+
+src/chunk.py  [ESSENTIAL]
+  create_chunks(text): RecursiveCharacterTextSplitter(chunk_size=500,
+  chunk_overlap=100, length_function=len).split_text(text).
+
+src/index_documents.py  [ESSENTIAL tool, run manually]
+  build_index(): for every *.pdf in data/, extracts + chunks, assigns
+  paper_id 1..N in directory-listing order, encodes all chunks, builds a new
+  IndexFlatL2 and overwrites indexes/faiss_index.bin and indexes/chunks.json.
+  Does NOT write to PostgreSQL. Uses `from extract import ...`, so run it as
+  `python src/index_documents.py` from the project root.
+
+src/database.py  [ESSENTIAL]
+  Loads .env, create_engine(DATABASE_URL), SessionLocal (autoflush=False,
+  autocommit=False), Base = declarative_base().
+
+src/db_models.py  [ESSENTIAL] ORM models (section 7).
+
+src/create_tables.py  [setup script]
+  Base.metadata.create_all(bind=engine); prints "Tables created successfully!".
+  Run: python -m src.create_tables
+
+src/test_db.py  [utility] Connects with the engine and prints success or the
+  exception. Run: python src/test_db.py. Not an automated test.
+
+Legacy / experiment scripts (not used by the API):
+  src/main.py          Extracts OSN_L01.pdf, chunks it, writes
+                       output/chunks.json.
+  src/embed.py         Embeds OSN_L01.pdf chunks, prints counts/dimension.
+  src/vector_store.py  Builds an in-memory FAISS index for OSN_L01.pdf.
+  src/search.py        Terminal FAISS-only search (top 5) + Gemini answer.
+  src/bm25_search.py   Terminal BM25-only search; prompts for input at import.
+  src/reranker.py      Scores two hard-coded pairs with the cross-encoder.
+
+Frontend files (frontend/)
+--------------------------
+frontend/package.json     Scripts: dev (vite), build (vite build),
+                          lint (oxlint), preview (vite preview).
+frontend/package-lock.json  Locked versions.
+frontend/vite.config.js   defineConfig({ plugins: [react()] }). No proxy;
+                          the app calls http://127.0.0.1:8000 directly.
+frontend/.oxlintrc.json   oxlint plugins react, oxc; rules
+                          react/rules-of-hooks (error),
+                          react/only-export-components (warn).
+frontend/index.html       Root HTML with <div id="root"> and
+                          /src/main.jsx; title "frontend".
+frontend/src/main.jsx     ReactDOM.createRoot(...).render(<StrictMode><App/>).
+frontend/src/App.jsx      The entire UI and client logic (section 5).
+frontend/src/App.css      All styles (section 5).
+frontend/public/favicon.svg  Tab icon used by index.html.
+frontend/public/icons.svg    Not referenced by any source file (Vite
+                             template leftover).
+frontend/README.md        Unmodified Vite template readme.
+frontend/.gitignore       Vite template ignores.
+
+--------------------------------------------------------------------------------
+5. FRONTEND IMPLEMENTATION
+--------------------------------------------------------------------------------
+
+Entry: index.html -> src/main.jsx -> <App/> (src/App.jsx). No router, no
+context providers, no state library, no child components: a single
+function component.
+
+State in App
+  sessionId (useRef)        UUID from localStorage "session_id", created with
+                            uuidv4() on first visit
+  question                  Text in the input box
+  messages                  [{role: "user"|"assistant", text, sources}]
+  papers                    Paper names from GET /papers
+  selectedPapers            Checked paper names (all checked after each load)
+  loading / uploading       Busy flags
+  file                      Selected PDF File object
+  fileInputRef, messageRefs, bottomRef   DOM refs
+
+Effects
+  On mount: set up session id, call loadPapers().
+  On messages change: smooth-scroll to bottomRef.
+
+Functions
+  loadPapers()   axios GET http://127.0.0.1:8000/papers; sets papers and
+                 selectedPapers to the full list. Errors logged to console.
+  togglePaper(p) Adds/removes p from selectedPapers.
+  uploadPdf()    Returns if no file. Builds FormData(file, session_id),
+                 axios POST /upload. On success: alert("PDF Uploaded
+                 Successfully"), reload papers, clear file input. On error:
+                 alert(error.response.data.detail || "Upload failed.").
+  askQuestion()  Ignores empty input or while loading. Appends a user message
+                 and an empty assistant message, then fetch POST
+                 /query/stream with {question, papers: selectedPapers,
+                 session_id}. Throws if !response.ok. Reads the body with a
+                 ReadableStream reader and TextDecoder({stream:true}), splits
+                 on "\n", JSON-parses each line:
+                   token   -> appended to answer
+                   sources -> stored as sources
+                   error   -> appended to answer text
+                 and updates the last message after each line. Any thrown
+                 error replaces the assistant message with
+                 "Failed to generate answer.".
+
+Layout (JSX)
+  <aside class="sidebar">: title "Research RAG"; Upload section (file input
+    accept=".pdf", selected file name, Upload button showing "Uploading...");
+    "Uploaded Papers" checkbox list (or "No papers uploaded"); "Chat History"
+    list of user questions truncated to 30 chars - clicking scrolls to that
+    message.
+  <main class="main">: heading, subtitle, "Generating answer..." banner while
+    loading, chat list (user/assistant bubbles; assistant text rendered with
+    ReactMarkdown + remarkGfm; "Sources" list "paper | Chunk n"), and the
+    search box (Enter or Ask button; button shows "Thinking...").
+
+Note: if every paper is unchecked, selectedPapers is [] and the backend
+searches ALL papers.
+
+Styling: plain CSS in App.css (327 lines): flex layout, fixed 280px dark
+sidebar, chat bubbles, sources box, scrollable history with custom webkit
+scrollbar. No media queries (no responsive breakpoints).
+
+--------------------------------------------------------------------------------
+6. BACKEND API
+--------------------------------------------------------------------------------
+
+Base URL: http://127.0.0.1:8000 . No authentication on any endpoint.
+Interactive docs: /docs (FastAPI default).
+
+GET /
+  Returns {"message": "Research RAG API is running"}.
+
+GET /papers
+  Reads indexes/chunks.json and returns the unique paper_name values in file
+  order, e.g. ["OSN_L02.pdf", "OSN_L01.pdf", ...]. Returns [] if the file
+  does not exist. Does not use the database.
+
+POST /query   (not used by the frontend)
+  Body: QueryRequest {question: str, papers?: list[str], session_id: str}.
+  Missing question/session_id -> 422 (FastAPI validation).
+  Calls hybrid_search.search(); returns {"answer": str, "sources":
+  [{paper_name, chunk_id}]}. On any exception returns HTTP 200 with
+  {"answer": "<error text>", "sources": []}.
+
+POST /query/stream   (used by the frontend)
+  Body: same QueryRequest. Returns StreamingResponse with media type
+  application/x-ndjson; one JSON object per line:
+    {"type": "token",   "content": "<text piece>"}     (repeated)
+    {"type": "sources", "content": [{paper_name, chunk_id}, ...]}
+    {"type": "error",   "content": "Error: <message>"} (instead of the rest,
+                                                       if anything fails)
+  Flow: retrieve() -> build_prompt() -> stream_answer() inside the generator.
+  If no chunks are retrieved, the prompt has empty context and Gemini is
+  expected to reply "I don't know based on the provided documents."
+
+POST /upload
+  multipart/form-data: file (UploadFile), session_id (Form, required).
+  Validation and errors:
+    - basename of filename taken (prevents writing outside data/)
+    - not ending in .pdf (case-insensitive)      -> 400 "Only PDF files are allowed"
+    - name already in GET /papers list           -> 409 "<name> is already indexed"
+    - missing field                              -> 422 (FastAPI)
+    - indexing exception (e.g. no text)          -> 500 "Indexing failed: <msg>",
+                                                    the saved PDF is deleted
+  Saves file to data/<name>, runs index_single_pdf in a thread pool
+  (run_in_threadpool), returns {"message": "Document uploaded and indexed
+  successfully", "filename": "<name>"}.
+  Note: file contents are not checked to really be a PDF; there is no size
+  limit.
+
+Request lifecycle: uvicorn -> CORSMiddleware -> route function (Pydantic or
+Form validation) -> module functions -> JSON or streamed response. No other
+middleware, no global exception handler, no logging framework (print()
+statements only, e.g. "Added <file>" / "New vectors: n" in upload.py).
+
+--------------------------------------------------------------------------------
+7. DATA STORAGE
+--------------------------------------------------------------------------------
+
+7.1 File index (used for search)
+  indexes/faiss_index.bin  faiss.IndexFlatL2, dimension 384 (MiniLM). Vector i
+                           corresponds to chunks.json[i].
+  indexes/chunks.json      List of {paper_id: int, paper_name: str,
+                           chunk_id: int (1-based within paper), text: str}.
+  At time of writing: 328 chunks / 328 vectors from 12 papers.
+  Both files are rewritten as a whole on each upload; there is no locking.
+
+7.2 PostgreSQL (record of uploads only)
+  Connection: DATABASE_URL in .env (src/database.py).
+  Tables are created by src/create_tables.py; no migration tool.
+
+```mermaid
+erDiagram
+    sessions ||--o{ papers : "session_id"
+    papers ||--o{ chunks : "paper_id"
+    sessions {
+        int id PK
+        string session_id UK "indexed, not null"
+        timestamptz created_at "server default now()"
+    }
+    papers {
+        int id PK
+        string session_id FK "-> sessions.session_id"
+        string paper_name "not null"
+        timestamptz upload_time "server default now()"
+    }
+    chunks {
+        int id PK
+        int paper_id FK "-> papers.id"
+        int chunk_index
+        string chunk_text "not null"
+    }
+```
+
+  Models in src/db_models.py: Session, Paper, Chunk (no SQLAlchemy
+  relationship() attributes, only ForeignKey columns). Writes happen only in
+  src/upload.py save_to_db() in one transaction. There is no read query and
+  no delete logic anywhere. Database ids are unrelated to paper_id in
+  chunks.json.
+
+--------------------------------------------------------------------------------
+8. FEATURE FLOWS
+--------------------------------------------------------------------------------
+
+8.1 Asking a question (streaming)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App as App.jsx
+    participant API as api.py /query/stream
+    participant HS as hybrid_search.retrieve
+    participant G as gemini.stream_answer
+    User->>App: type question, Enter/Ask
+    App->>API: POST {question, papers, session_id}
+    API->>HS: retrieve(question, papers)
+    HS-->>API: top-3 chunks + sources
+    API->>G: build_prompt(chunks, question)
+    loop each text piece
+        G-->>API: token
+        API-->>App: {"type":"token"}
+        App-->>User: answer grows (Markdown)
+    end
+    API-->>App: {"type":"sources"}
+    App-->>User: Sources list
+```
+
+8.2 Uploading a PDF
+  User picks a file -> Upload -> POST /upload -> checks (section 6) -> save
+  to data/ -> extract_text -> create_chunks -> PostgreSQL insert
+  (session/paper/chunks) -> embed -> append to FAISS + chunks.json ->
+  load_indexes() -> response -> frontend alert and reloads the paper list
+  (new paper appears checked).
+
+8.3 Filtering by paper
+  Checkboxes control selectedPapers, sent as "papers". retrieve() limits both
+  FAISS and BM25 candidates to chunks of those papers. Empty list = all.
+
+8.4 Chat history
+  Purely client-side: user messages listed in the sidebar; click scrolls to
+  the message. Lost on page reload; not stored on the server; previous
+  messages are not sent to the model.
+
+8.5 Rebuilding the index
+  `python src/index_documents.py` re-indexes every PDF in data/ from scratch
+  (overwrites both index files). Restart the backend afterwards so the API
+  reloads them.
+
+--------------------------------------------------------------------------------
+9. INTEGRATIONS AND CONFIGURATION
+--------------------------------------------------------------------------------
+
+Google Gemini   src/gemini.py; model "gemini-2.5-flash"; sends the prompt
+                text, receives text. Needs GEMINI_API_KEY. Errors in the
+                stream endpoint are returned as an "error" line; in /query as
+                the answer text.
+Hugging Face    sentence-transformers downloads all-MiniLM-L6-v2 and
+                cross-encoder/ms-marco-MiniLM-L-6-v2 on first run (internet
+                needed once; cached afterwards). Optional HF_TOKEN only
+                affects rate limits (a warning is printed without it).
+PostgreSQL      src/database.py via DATABASE_URL.
+
+Environment variables (.env in project root, loaded with python-dotenv)
+  GEMINI_API_KEY  required; the backend refuses to start without it.
+                  Example: GEMINI_API_KEY=your_gemini_key
+  DATABASE_URL    required; create_engine(None) fails at import otherwise.
+                  Example: postgresql://user:password@localhost:5432/dbname
+
+Hard-coded configuration (no config file):
+  Backend URL http://127.0.0.1:8000 in App.jsx; CORS origins in api.py;
+  paths "data" and "indexes" relative to the working directory (so the
+  backend must be started from the project root); chunk size 500/overlap
+  100; FAISS top 20, BM25 top 5, final top 3; model names.
+
+--------------------------------------------------------------------------------
+10. ERROR HANDLING AND SECURITY
+--------------------------------------------------------------------------------
+
+Error handling: covered per endpoint in section 6 and in the frontend in
+section 5. Exceptions in /query and /query/stream are converted into text for
+the user; /upload returns HTTPException codes. No logging framework.
+
+Security actually present:
+  - CORS restricted to the two Vite dev origins.
+  - Upload filename reduced to its basename; .pdf extension required.
+  - SQL via SQLAlchemy ORM (parameterised).
+  - Secrets read from git-ignored .env.
+  - ReactMarkdown does not render raw HTML by default (no rehype-raw used).
+Gaps (observed, not protections):
+  - No authentication; anyone who can reach the port can upload or query.
+  - No upload size limit or content-type/magic-byte check.
+  - No rate limiting (each query calls the paid Gemini API).
+  - Concurrent uploads can race when rewriting the index files.
+
+--------------------------------------------------------------------------------
+11. LOCAL SETUP AND COMMANDS
+--------------------------------------------------------------------------------
+
+Prerequisites: Python 3 (venv used 3.13.7), Node.js + npm, a running
+PostgreSQL server, a Gemini API key, internet for first model download.
+
+From the project root:
+
+  python -m venv venv                 # create virtual environment
+  source venv/bin/activate            # activate it
+  pip install -r requirements.txt     # install backend packages
+  (create .env with GEMINI_API_KEY and DATABASE_URL)
+  python src/test_db.py               # optional: check DB connection
+  python -m src.create_tables         # create tables (once)
+  python src/index_documents.py       # only if indexes/ must be rebuilt
+  uvicorn src.api:app --reload        # start API on 127.0.0.1:8000
+
+In a second terminal:
+
+  cd frontend
+  npm install                         # install frontend packages
+  npm run dev                         # dev server on http://localhost:5173
+  npm run lint                        # oxlint
+  npm run build                       # production build into frontend/dist
+  npm run preview                     # serve the build locally
+
+The frontend is hard-wired to port 8000; if another program is using that
+port, stop it before starting uvicorn.
+
+Terminal utilities: python -m src.hybrid_search, python src/search.py,
+python src/bm25_search.py, python src/reranker.py.
+
+Tests: no automated test framework or test files exist (src/test_db.py is a
+manual connection check). Deployment / Docker / CI: none in the repository.
+
+--------------------------------------------------------------------------------
+12. FILE DEPENDENCIES
+--------------------------------------------------------------------------------
+
+```mermaid
+flowchart TD
+    api[api.py] --> models[models.py]
+    api --> hs[hybrid_search.py]
+    api --> up[upload.py]
+    api --> gem[gemini.py]
+    api --> pb[prompt_builder.py]
+    hs --> pb
+    hs --> gem
+    up --> ex[extract.py]
+    up --> ch[chunk.py]
+    up --> db[database.py]
+    up --> dbm[db_models.py]
+    up -. load_indexes .-> hs
+    dbm --> db
+    ct[create_tables.py] --> db
+    ct --> dbm
+    idx[index_documents.py] --> ex
+    idx --> ch
+    main[main.jsx] --> app[App.jsx]
+    app --> css[App.css]
+    app -->|GET /papers, POST /upload, POST /query/stream| api
+```
+
+Both hybrid_search.py and upload.py read/write indexes/*; extract.py reads
+data/; database.py and gemini.py read .env.
+
+--------------------------------------------------------------------------------
+13. KNOWN ISSUES AND LIMITATIONS (from code inspection)
+--------------------------------------------------------------------------------
+
+  - PostgreSQL and the file index are out of sync: bundled PDFs indexed by
+    index_documents.py are not in the DB, and the DB is never read.
+  - session_id is not used for retrieval or the paper list.
+  - No way to delete a paper (from files or DB).
+  - The embedding model is loaded twice in the API process (hybrid_search.py
+    and upload.py).
+  - FAISS search ranks the whole index on every query (k = ntotal); fine for
+    hundreds of chunks, linear cost as the index grows.
+  - Running index_documents.py while the API runs does not refresh the API's
+    in-memory index until restart.
+  - /query returns errors with HTTP 200.
+  - src/bm25_search.py asks for input at import time.
+  - frontend/public/icons.svg unused; frontend/README.md and the page title
+    "frontend" are template leftovers; output/ghi has no known purpose.
+  - requirements.txt contains many packages not imported by the code.
+  - No automated tests.
+
+--------------------------------------------------------------------------------
+14. SUGGESTIONS (NOT IMPLEMENTED)
+--------------------------------------------------------------------------------
+
+High priority
+  - Make PostgreSQL and the index consistent (write bundled papers to the DB
+    or drop the DB), and use session_id to scope papers if per-user
+    separation is wanted.
+  - Add tests for retrieve(), /upload validation and /query/stream.
+Performance / code quality
+  - Share one SentenceTransformer instance between modules.
+  - Move hard-coded URLs, paths and limits into configuration.
+  - Remove or move legacy scripts; trim requirements.txt.
+Security
+  - Upload size limit and PDF content check; authentication if exposed beyond
+    localhost.
+UI/UX
+  - Persist chat history; send previous turns for follow-up questions.
+  - Delete-paper action; responsive layout.
+
+--------------------------------------------------------------------------------
+15. SUMMARY
+--------------------------------------------------------------------------------
+
+What it is: a local RAG question-answering app over PDFs (FastAPI + React).
+How it works: PDFs -> PyMuPDF text -> 500-char chunks -> MiniLM embeddings in
+FAISS + BM25 -> per-query hybrid candidates -> cross-encoder top 3 -> Gemini
+2.5 Flash answer streamed as NDJSON with sources.
+Data: indexes/faiss_index.bin + indexes/chunks.json (search), PostgreSQL
+sessions/papers/chunks (upload record only).
+Run: activate venv, `uvicorn src.api:app --reload` from the root; in
+frontend/, `npm run dev`; open http://localhost:5173.
+Read first: src/api.py, src/hybrid_search.py, src/upload.py,
+frontend/src/App.jsx.
+Needs work: DB/index consistency, per-session use, tests, paper deletion.
